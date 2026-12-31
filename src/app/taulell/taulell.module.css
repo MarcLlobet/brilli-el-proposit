@@ -19,7 +19,7 @@
   -webkit-touch-callout: none;
   cursor: crosshair;
 }
-.fila { display: grid; grid-template-columns: repeat(16, 1fr); }
+.fila { display: grid; }
 .fila > * { aspect-ratio: 1; width: 100%; padding: 11%; display: block; overflow: visible; pointer-events: none; }
 .fila > i::after {
   content: ""; display: block; width: 34%; height: 34%; margin: 33%;
@@ -48,3 +48,24 @@
 @media (min-width: 700px) {
   .full, .eines { margin-left: 0; margin-right: 0; }
 }
+
+.afegeix { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; margin: 0.6rem 0 1.6rem; }
+.taulell section + section { margin-top: 1.6rem; }
+.tria { cursor: pointer; }
+.tria:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 4px; }
+
+.foto { position: relative; max-width: 34rem; margin: 0.8rem calc(var(--marge) * -1 + 8px) 0; }
+.foto img { display: block; width: 100%; height: auto; }
+.foto svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.punta { touch-action: none; cursor: grab; }
+
+.vores { max-width: 34rem; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+.vores p { grid-column: 1 / -1; font-weight: 600; }
+.vores div { display: flex; align-items: center; justify-content: space-between; border: 2px solid currentColor; }
+.vores button { width: 46px; height: 46px; border: 0; background: none; font: 400 1.6rem/1 var(--titular); touch-action: manipulation; }
+.recompte { list-style: none; padding: 0; margin: 1.2rem 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; max-width: 34rem; }
+.recompte li { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.recompte svg { width: 26px; height: 26px; }
+.accepta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; margin-top: 1.4rem; }
+.accepta label { cursor: pointer; }
+@media (min-width: 700px) { .foto { margin-left: 0; margin-right: 0; } }

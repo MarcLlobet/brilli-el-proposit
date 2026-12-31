@@ -18,7 +18,7 @@ Si un color s’ha acabat, en toca el següent que convé. Les mateixes dades i 
 
 ## L’estoc
 
-La làmina viu en un gist públic, `brillis.json`: una lletra per brilli i un punt on ja no n’hi ha. Els convidats només la llegeixen. Qui reparteix obre `/taulell`, hi posa una clau de GitHub que només pot escriure gists i edita la làmina perquè sigui igual que la de debò: treu brillis, els torna o els canvia de color. La clau es desa en aquell navegador i no és enlloc del codi. Si el gist no existeix, el taulell el crea.
+Les làmines viuen en un gist públic, `brillis.json`: una lletra per brilli i un punt on ja no n’hi ha. Els convidats només el llegeixen. Qui reparteix obre `/taulell`, hi posa una clau de GitHub que només pot escriure gists i edita la làmina perquè sigui igual que la de debò: treu brillis, els torna o els canvia de color. També pot afegir una làmina nova, o tornar a llegir la que té, a partir d’una foto. La clau es desa en aquell navegador i no és enlloc del codi. Si el gist no existeix, el taulell el crea.
 
 Demanar un brilli no resta res: només compta el que es toca al taulell. Sense connexió, els convidats fan servir l’última làmina llegida, i el taulell guarda els canvis fins que els pot desar.
 
@@ -32,6 +32,7 @@ Al gist només hi ha quantitats: cap nom ni cap data.
 - `src/lib/lamina.ts`: la làmina de debò, brilli per brilli.
 - `src/lib/oracle.ts`: la decisió, en funcions pures.
 - `src/lib/estoc.ts`: lectura i escriptura del gist.
+- `src/lib/detecta.ts`: troba la quadrícula i els colors dels brillis en una foto, tot al navegador.
 
 ## Fer-la anar
 

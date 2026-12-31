@@ -6,7 +6,7 @@ import { situa, type Lloc } from "./llocs.ts";
 import { TEMA_LLIURE, TEMES } from "./temes.ts";
 
 export const ANY = 2027;
-const ESTOC_INICIAL = compta(LAMINA_INICIAL);
+const ESTOC_INICIAL = compta([LAMINA_INICIAL]);
 export const MAX_PROPOSITS = 2;
 
 export interface Naixement {

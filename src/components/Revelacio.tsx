@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { FACETES, ompleFaceta, TAULA } from "@/lib/gemma";
-import { colorDe, COLUMNES, MIDA, type Lamina } from "@/lib/lamina";
+import { colorDe, talla, type Lamina } from "@/lib/lamina";
 import s from "./Revelacio.module.css";
 
 const DURADA = 2100;
@@ -32,8 +32,8 @@ function segell(color: Color, mida: number) {
 
 const limita = (n: number) => Math.min(1, Math.max(0, n));
 
-/** La làmina tal com està ara: els brillis es desenganxen fins que només queda el teu. */
-export function Revelacio({ color, lamina, alFinal }: { color: Color; lamina: Lamina; alFinal: () => void }) {
+/** Les làmines tal com estan ara: els brillis es desenganxen fins que només queda el teu. */
+export function Revelacio({ color, lamines, alFinal }: { color: Color; lamines: Lamina[]; alFinal: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const final = useRef(alFinal);
   useEffect(() => {
@@ -59,6 +59,7 @@ export function Revelacio({ color, lamina, alFinal }: { color: Color; lamina: La
     );
     const gran = segell(color, Math.ceil(Math.min(w, h) * 0.6 * dpr));
 
+    const totes = lamines.flatMap((l) => talla(l.ara, l.columnes));
     const triat = { col: Math.floor(columnes / 2), fila: Math.floor(files / 2) };
     const brillis = Array.from({ length: columnes * files }, (_, i) => {
       const col = i % columnes;
@@ -67,7 +68,7 @@ export function Revelacio({ color, lamina, alFinal }: { color: Color; lamina: La
         x: (col + 0.5) * pas,
         y: (fila + 0.5) * pas,
         meu: col === triat.col && fila === triat.fila,
-        img: segells.get(colorDe(lamina[(fila * COLUMNES + col) % MIDA]) as Color),
+        img: segells.get(colorDe(totes[fila % totes.length]?.[col]) as Color),
         surt: 250 + Math.random() * 850,
         gir: (Math.random() - 0.5) * 5,
         cau: h * (0.5 + Math.random() * 0.6),
@@ -101,7 +102,7 @@ export function Revelacio({ color, lamina, alFinal }: { color: Color; lamina: La
     };
     marc = requestAnimationFrame(pinta);
     return () => cancelAnimationFrame(marc);
-  }, [color, lamina]);
+  }, [color, lamines]);
 
   return (
     <div className={s.vel} role="status">

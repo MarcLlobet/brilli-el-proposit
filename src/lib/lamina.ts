@@ -1,10 +1,16 @@
 import { BRILLIS, type Color } from "./brillis.ts";
 
-/** Una làmina és un text de 35 × 16 lletres: una per brilli, i un punt on ja no n’hi ha. */
-export type Lamina = string;
 export type Estoc = Record<Color, number>;
 
-export const COLUMNES = 16;
+/** Una làmina de brillis. Cada lletra és un brilli, fila per fila; un punt, un forat. */
+export interface Lamina {
+  id: string;
+  columnes: number;
+  /** Com era quan es va afegir: serveix per tornar un brilli al seu lloc */
+  inicial: string;
+  ara: string;
+}
+
 export const BUIT = ".";
 export const COLORS = Object.keys(BRILLIS) as Color[];
 
@@ -17,8 +23,10 @@ const COLOR = Object.fromEntries(COLORS.map((c) => [LLETRA[c], c])) as Record<st
 /** undefined si en aquell lloc no hi ha brilli */
 export const colorDe = (lletra: string | undefined) => COLOR[lletra ?? BUIT];
 
-/** La làmina de debò, transcrita brilli per brilli de la foto. */
-export const LAMINA_INICIAL: Lamina = `
+export const talla = (text: string, columnes: number) =>
+  Array.from({ length: Math.ceil(text.length / columnes) }, (_, i) => text.slice(i * columnes, (i + 1) * columnes));
+
+const DE_LA_FOTO = `
 DSlTSrlTTTLGLSrr
 DSVSSGSASSDSSFrL
 TSlSSLFrrGSTlSSG
@@ -56,23 +64,53 @@ FSSFTSlDMFrTlSlG
 SFVLTFLVSlTBGrlS
 `.replaceAll("\n", "");
 
-export const MIDA = LAMINA_INICIAL.length;
-export const LAMINA_BUIDA: Lamina = BUIT.repeat(MIDA);
+/** La primera làmina, transcrita brilli per brilli de la foto. */
+export const LAMINA_INICIAL: Lamina = { id: "foto", columnes: 16, inicial: DE_LA_FOTO, ara: DE_LA_FOTO };
 
-export const files = (lamina: Lamina) =>
-  Array.from({ length: MIDA / COLUMNES }, (_, i) => lamina.slice(i * COLUMNES, (i + 1) * COLUMNES));
-
-export function compta(lamina: Lamina): Estoc {
+export const comptaText = (text: string): Estoc => {
   const estoc = Object.fromEntries(COLORS.map((c) => [c, 0])) as Estoc;
-  for (const lletra of lamina) {
+  for (const lletra of text) {
     const color = colorDe(lletra);
     if (color) estoc[color]++;
   }
   return estoc;
+};
+export const compta = (lamines: Lamina[]) => comptaText(lamines.map((l) => l.ara).join(""));
+export const total = (e: Estoc) => COLORS.reduce((t, c) => t + e[c], 0);
+
+/** Canvis del taulell. Aplicar-los dues vegades dona el mateix que aplicar-los una. */
+export interface Canvis {
+  /** «id:posició» → lletra */
+  brillis?: Record<string, string>;
+  noves?: Lamina[];
+  tretes?: string[];
 }
 
-/** Canvis per posició: { 17: "." } treu el brilli 17. */
-export type Canvis = Record<number, string>;
+export const senseCanvis = (c: Canvis) =>
+  !Object.keys(c.brillis ?? {}).length && !c.noves?.length && !c.tretes?.length;
 
-export const aplica = (lamina: Lamina, canvis: Canvis): Lamina =>
-  [...lamina].map((lletra, i) => canvis[i] ?? lletra).join("");
+export function aplica(lamines: Lamina[], { brillis = {}, noves = [], tretes = [] }: Canvis): Lamina[] {
+  const perId = new Map<string, string[]>();
+  const retoca = (l: Lamina): Lamina => ({ ...l, ara: perId.get(l.id)?.join("") ?? l.ara });
+  const totes = [...lamines.filter((l) => !noves.some((n) => n.id === l.id)), ...noves].filter((l) => !tretes.includes(l.id));
+  for (const [on, lletra] of Object.entries(brillis)) {
+    const tall = on.lastIndexOf(":");
+    const id = on.slice(0, tall);
+    const lletres = perId.get(id) ?? [...(totes.find((l) => l.id === id)?.ara ?? "")];
+    const i = Number(on.slice(tall + 1));
+    if (i < lletres.length) lletres[i] = lletra;
+    perId.set(id, lletres);
+  }
+  return totes.map(retoca);
+}
+
+/** Els canvis de «b» fets a sobre dels de «a». */
+export function suma(a: Canvis, b: Canvis): Canvis {
+  const noves = b.noves ?? [];
+  const tretes = b.tretes ?? [];
+  return {
+    brillis: { ...a.brillis, ...b.brillis },
+    noves: [...(a.noves ?? []).filter((l) => !noves.some((n) => n.id === l.id) && !tretes.includes(l.id)), ...noves],
+    tretes: [...new Set([...(a.tretes ?? []).filter((id) => !noves.some((n) => n.id === id)), ...tretes])],
+  };
+}
