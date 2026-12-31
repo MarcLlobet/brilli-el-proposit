@@ -1,12 +1,29 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { ANIMALS, anyXines, carta, elementsPerFalta } from "../src/lib/astres.ts";
 import type { Color } from "../src/lib/brillis.ts";
 import { escriu, interpreta } from "../src/lib/estoc.ts";
 import { elementDe } from "../src/lib/horoscop.ts";
-import { aplica, COLORS, compta, LAMINA_INICIAL, suma, total, type Canvis, type Estoc, type Lamina } from "../src/lib/lamina.ts";
+import {
+  aplica,
+  COLORS,
+  compta,
+  LAMINA_INICIAL,
+  suma,
+  total,
+  type Canvis,
+  type Estoc,
+  type Lamina,
+} from "../src/lib/lamina.ts";
 import { LLOCS } from "../src/lib/llocs.ts";
-import { colorsPerOrdre, consulta, dataValida, polirProposit, temaDe, triaColor } from "../src/lib/oracle.ts";
+import {
+  colorsPerOrdre,
+  consulta,
+  dataValida,
+  polirProposit,
+  temaDe,
+  triaColor,
+} from "../src/lib/oracle.ts";
 import { TEMA_LLIURE, TEMES } from "../src/lib/temes.ts";
 
 const anna = { nom: "Anna", dia: 14, mes: 3, any: 1990, proposits: ["fer més esport"] };
@@ -49,7 +66,10 @@ test("si un color s’acaba, en toca un altre; si s’acaben tots, cap", () => {
 
 test("la làmina transcrita és sencera", () => {
   assert.equal(LAMINA_INICIAL.inicial.length, 560);
-  assert.equal(Object.values(ESTOC_INICIAL).reduce((a, b) => a + b), 560);
+  assert.equal(
+    Object.values(ESTOC_INICIAL).reduce((a, b) => a + b),
+    560,
+  );
   assert.ok(COLORS.every((c) => ESTOC_INICIAL[c] > 0));
 });
 
@@ -69,12 +89,18 @@ test("treure i canviar brillis de la làmina", () => {
 test("afegir i treure làmines", () => {
   const dues = aplica(una, { noves: [petita], brillis: { "p:0": "." } });
   assert.equal(total(compta(dues)), 564);
-  assert.deepEqual(aplica(dues, { tretes: ["foto"] }).map((l) => l.ara), [".B.GGG"]);
+  assert.deepEqual(
+    aplica(dues, { tretes: ["foto"] }).map((l) => l.ara),
+    [".B.GGG"],
+  );
 });
 
 test("els canvis pendents se sumen i es poden repetir", () => {
   const passos: Canvis[] = [
-    { noves: [petita] }, { brillis: { "p:1": "." } }, { tretes: ["foto"] }, { tretes: ["p"] },
+    { noves: [petita] },
+    { brillis: { "p:1": "." } },
+    { tretes: ["foto"] },
+    { tretes: ["p"] },
     { noves: [{ ...petita, ara: "B..GGG" }] },
   ];
   const junts = passos.reduce(suma, {});
@@ -113,7 +139,9 @@ test("en una festa surten colors variats", () => {
         compte.set(c, (compte.get(c) ?? 0) + 1);
       }
   const total = [...compte.values()].reduce((a, b) => a + b);
-  console.log(Object.fromEntries([...compte].map(([c, n]) => [c, `${Math.round((n / total) * 100)}%`])));
+  console.log(
+    Object.fromEntries([...compte].map(([c, n]) => [c, `${Math.round((n / total) * 100)}%`])),
+  );
   assert.ok(Math.max(...compte.values()) / total < 0.35);
 });
 
@@ -138,7 +166,8 @@ test("els propòsits escrits a mà van a parar on toca", () => {
     ["passar més temps amb la família", "veure més els amics"],
     ["pagar la hipoteca", "estalviar"],
   ];
-  for (const [text, tema] of casos) assert.equal((temaDe(text) as { proposit?: string }).proposit, tema, text);
+  for (const [text, tema] of casos)
+    assert.equal((temaDe(text) as { proposit?: string }).proposit, tema, text);
   assert.equal(temaDe("adoptar un gat"), TEMA_LLIURE);
 });
 
