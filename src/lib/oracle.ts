@@ -21,8 +21,6 @@ export interface Convidat extends Naixement {
   proposits: string[];
   /** Queda fixat quan es demana: si després s’acaba, el brilli ja és seu. */
   color?: Color;
-  /** Colors que li han tocat però que ja no quedaven */
-  descartats?: Color[];
 }
 
 export interface Veredicte {
@@ -79,8 +77,8 @@ export function colorsPerOrdre(n: Naixement): Color[] {
 }
 
 /** null: no queda cap brilli. Sense estoc (sense connexió) se suposa que n’hi ha de tots. */
-export function triaColor(n: Naixement, estoc: Estoc | null, descartats: Color[] = []): Color | null {
-  return colorsPerOrdre(n).find((c) => !descartats.includes(c) && (!estoc || estoc[c] > 0)) ?? null;
+export function triaColor(n: Naixement, estoc: Estoc | null): Color | null {
+  return colorsPerOrdre(n).find((c) => !estoc || estoc[c] > 0) ?? null;
 }
 
 const llista = (parts: string[]) =>

@@ -58,8 +58,33 @@ async function busca(init?: RequestInit): Promise<Gist | undefined> {
   return gist;
 }
 
-/** Lectura dels convidats, sense clau. null si no hi ha gist o no hi ha connexió. */
+/** Brillis donats (−) o tornats (+) que encara no són al gist. */
+export type Moviments = Partial<Record<Color, number>>;
+
+export const aplica = (estoc: Estoc, moviments: Moviments) =>
+  Object.fromEntries(COLORS.map((c) => [c, Math.max(0, estoc[c] + (moviments[c] ?? 0))])) as Estoc;
+
+const ULTIM = "brilli-estoc";
+let recent: { estoc: Estoc; quan: number } | null = null;
+
+/**
+ * Lectura dels convidats, sense clau. Si no hi ha connexió val l’últim que va dir el taulell;
+ * null només si no se n’ha sabut mai res.
+ */
 export async function llegeixEstoc(): Promise<Estoc | null> {
+  if (recent && Date.now() - recent.quan < 20_000) return recent.estoc;
+  const estoc = await consultaGist();
+  try {
+    if (!estoc) return interpreta(localStorage.getItem(ULTIM) ?? "");
+    localStorage.setItem(ULTIM, JSON.stringify(estoc));
+  } catch {
+    if (!estoc) return null;
+  }
+  recent = { estoc, quan: Date.now() };
+  return estoc;
+}
+
+async function consultaGist(): Promise<Estoc | null> {
   try {
     const gist = await busca();
     // L’adreça porta la versió, o sigui que mai no ve d’una còpia antiga.

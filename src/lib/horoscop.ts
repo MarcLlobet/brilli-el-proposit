@@ -47,4 +47,4 @@ export function edatALaCara(edat: number) {
 }
 
 export const RAO_BLAU =
-  "De blau fosc n’hi ha dos comptats. Són per a qui fa anys tocant a Cap d’Any, com tu, que sempre has hagut de compartir la festa.";
+  "De blau fosc n’hi ha poquíssims. Són per a qui fa anys tocant a Cap d’Any, com tu, que sempre has hagut de compartir la festa.";

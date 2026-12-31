@@ -15,4 +15,5 @@
 .dona svg { width: 46px; height: 46px; transition: scale 0.12s; }
 .dona:active svg { scale: 0.8; }
 .dona b { margin-left: auto; font: 400 2rem/1 var(--titular); font-variant-numeric: tabular-nums; }
-.torna { width: 56px; min-height: 48px; }
+.torna:disabled { opacity: 0.4; }
+.torna { width: 44px; min-height: 48px; }

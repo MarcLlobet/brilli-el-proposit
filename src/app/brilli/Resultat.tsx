@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Brillat } from "@/components/Brillat";
 import { Signe } from "@/components/Signe";
 import { Cara } from "@/components/Cara";
 import { cartell } from "@/components/tema";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { canvia, useConvidats } from "@/lib/convidats";
-import { llegeixEstoc } from "@/lib/estoc";
+import { llegeixEstoc, type Estoc } from "@/lib/estoc";
 import { AMB_LA_CABRA, deElement, edatALaCara } from "@/lib/horoscop";
 import { ANY, consulta, triaColor, type Convidat } from "@/lib/oracle";
 import s from "./Resultat.module.css";
@@ -85,23 +85,34 @@ export function Resultat() {
   );
 }
 
-/** Quan el color s’ha acabat entre que l’han demanat i que l’han anat a buscar. */
+/**
+ * Només surt si el taulell diu que el color s’ha acabat. No es canvia sol:
+ * potser l’últim que quedava és el que ja porta a la cara.
+ */
 function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
-  const [estat, setEstat] = useState<"" | "buscant" | "cap">("");
+  const [estoc, setEstoc] = useState<Estoc | null>(null);
 
-  async function busca() {
-    setEstat("buscant");
-    const descartats = [...(convidat.descartats ?? []), color];
-    const nou = triaColor(convidat, await llegeixEstoc(), descartats);
-    if (!nou) return setEstat("cap");
-    canvia(convidat.id, { color: nou, descartats });
+  useEffect(() => {
+    const mira = () => {
+      if (document.visibilityState === "visible") void llegeixEstoc().then(setEstoc);
+    };
+    mira();
+    document.addEventListener("visibilitychange", mira);
+    return () => document.removeEventListener("visibilitychange", mira);
+  }, []);
+
+  if (!estoc || estoc[color] > 0) return null;
+  const nou = triaColor(convidat, estoc);
+  if (!nou) return <p className={s.acabat}>Ja no en queda cap, ni d’aquest color ni de cap altre.</p>;
+
+  function canviaColor(a: Color) {
+    canvia(convidat.id, { color: a });
     scrollTo(0, 0);
   }
-
-  if (estat === "cap") return <p role="alert">No queda cap brilli de cap altre color.</p>;
   return (
-    <button className="enllac" onClick={busca} disabled={estat === "buscant"}>
-      {estat ? "Mirant què queda…" : "Ja no en queda? Busca-me’n un altre"}
-    </button>
+    <p className={s.acabat}>
+      Aquest color s’ha acabat. Si encara no el portes,{" "}
+      <button className="enllac" onClick={() => canviaColor(nou)}>demana’n un {BRILLIS[nou].nom}</button>.
+    </p>
   );
 }

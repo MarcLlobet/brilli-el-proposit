@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANIMALS, anyXines, carta, elementsPerFalta } from "../src/lib/astres.ts";
 import type { Color } from "../src/lib/brillis.ts";
-import { COLORS, ESTOC_INICIAL, interpreta, type Estoc } from "../src/lib/estoc.ts";
+import { aplica, COLORS, ESTOC_INICIAL, interpreta, type Estoc } from "../src/lib/estoc.ts";
 import { elementDe } from "../src/lib/horoscop.ts";
 import { LAMINA } from "../src/lib/lamina.ts";
 import { LLOCS } from "../src/lib/llocs.ts";
@@ -42,7 +42,6 @@ test("les cabres van de vermell: és el seu any", () => {
 test("si un color s’acaba, en toca un altre; si s’acaben tots, cap", () => {
   const primer = triaColor(anna, ESTOC_INICIAL)!;
   assert.notEqual(triaColor(anna, estocAmb({ [primer]: 0 })), primer);
-  assert.notEqual(triaColor(anna, ESTOC_INICIAL, [primer]), primer);
   assert.equal(triaColor(anna, interpreta("{}")), null);
   assert.equal(new Set(colorsPerOrdre(anna)).size, COLORS.length);
 });
@@ -57,6 +56,11 @@ test("la làmina transcrita és sencera", () => {
 test("el blau fosc es reserva per a Cap d’Any", () => {
   assert.equal(consulta({ ...anna, dia: 31, mes: 12 }).color, "blau");
   assert.equal(colorsPerOrdre(anna).at(-1), "blau");
+});
+
+test("els moviments del taulell mai no baixen de zero", () => {
+  const e = aplica(ESTOC_INICIAL, { blau: -5, plata: -1, verd: 2 });
+  assert.deepEqual([e.blau, e.plata, e.verd], [0, ESTOC_INICIAL.plata - 1, ESTOC_INICIAL.verd + 2]);
 });
 
 test("un gist mal editat no trenca res", () => {
