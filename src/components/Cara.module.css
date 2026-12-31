@@ -4,33 +4,74 @@
   height: auto;
   overflow: visible;
 }
-.tinta {
-  fill: var(--tinta);
-}
 .pell {
-  fill: var(--paper);
+  fill: #fff;
 }
-.ombra {
+.cabells {
+  fill: var(--vel);
+}
+.linia,
+.fi,
+.gruix {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fi {
+  stroke-width: 1;
+}
+.gruix {
+  stroke-width: 3.2;
+}
+.ple {
   fill: var(--tinta);
-  opacity: 0.16;
 }
 .iris {
-  fill: var(--camp);
+  fill: color-mix(in srgb, var(--accent) 70%, #fff);
+  stroke: var(--tinta);
+  stroke-width: 1.4;
 }
 .llum {
   fill: #fff;
 }
 .llavis {
-  fill: var(--camp);
+  fill: color-mix(in srgb, var(--accent) 38%, #fff);
+}
+
+.nimbe circle {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 0.8;
+  opacity: 0.35;
+}
+.nimbe .disc {
+  fill: var(--tinta);
+  stroke: none;
+  opacity: 1;
+}
+.nimbe .meu {
+  fill: #fff;
+}
+.nimbe .altre {
+  fill: var(--tinta);
+  opacity: 0.5;
+}
+.nimbe {
+  animation: apareix 1.4s ease-out backwards;
+}
+@keyframes apareix {
+  from {
+    opacity: 0;
+  }
 }
 
 .brilli {
   animation: cau 0.7s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }
 .guspira {
-  fill: #fff;
-  stroke: var(--tinta);
-  stroke-width: 0.8;
+  fill: var(--accent);
   animation: guspira 0.9s 0.75s ease-out both;
 }
 @keyframes cau {
@@ -55,37 +96,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .brilli,
-  .guspira {
-    animation: none;
-  }
-}
-
-.nimbe circle {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1.5;
-}
-.nimbe .disc {
-  fill: var(--text);
-  stroke: none;
-}
-.nimbe .meu {
-  fill: var(--camp);
-}
-.nimbe .altre {
-  fill: var(--text);
-  opacity: 0.8;
-}
-.nimbe {
-  animation: roda 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  transform-box: view-box;
-}
-@keyframes roda {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
+  .guspira,
   .nimbe {
     animation: none;
   }

@@ -15,6 +15,7 @@ import {
   type Estoc,
   type Lamina,
 } from "../src/lib/lamina.ts";
+import { LLISTA } from "../src/lib/llista.ts";
 import { LLOCS } from "../src/lib/llocs.ts";
 import {
   colorsPerOrdre,
@@ -176,4 +177,9 @@ test("dates i textos", () => {
   assert.ok(!dataValida(31, 4, 1990));
   assert.ok(!dataValida(1, 1, 2090));
   assert.equal(polirProposit("  Vull  Anar al Japó!! "), "anar al Japó");
+});
+
+test("el formulari ofereix tots els propòsits, cadascun amb el seu color", () => {
+  assert.deepEqual(LLISTA.map(([p]) => p).toSorted(), TEMES.map((t) => t.proposit).toSorted());
+  assert.equal(new Set(LLISTA.map(([, color]) => color)).size, LLISTA.length);
 });

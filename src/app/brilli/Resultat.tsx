@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Brillat } from "@/components/Brillat";
 import { Signe } from "@/components/Signe";
 import { Cara } from "@/components/Cara";
-import { cartell } from "@/components/tema";
+import { accent } from "@/components/tema";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { canvia, useConvidats } from "@/lib/convidats";
 import { llegeixLamines } from "@/lib/estoc";
@@ -18,12 +18,12 @@ import s from "./Resultat.module.css";
 export function Resultat() {
   const id = useSearchParams().get("id");
   const convidats = useConvidats();
-  if (!convidats) return <main style={cartell("plata")} />;
+  if (!convidats) return <main style={accent("plata")} />;
 
   const convidat = convidats.find((c) => c.id === id);
   if (!convidat)
     return (
-      <main className={s.perdut} style={cartell("plata")}>
+      <main className={s.perdut} style={accent("plata")}>
         <h1>
           <Brillat
             text="Aquest brilli no és en aquest mòbil"
@@ -38,17 +38,17 @@ export function Resultat() {
     );
 
   const v = consulta(convidat);
-  const { nom, punt } = BRILLIS[v.color];
+  const { nom } = BRILLIS[v.color];
   const { animal, element, edat } = v.carta;
 
   return (
-    <main key={v.color} className={s.resultat} style={cartell(v.color)}>
+    <main key={v.color} className={s.resultat} style={accent(v.color)}>
       <div className={s.cara}>
         <Cara veredicte={v} />
       </div>
       <article className={s.text}>
         <h1 className={s.titol}>
-          <Brillat text={`${convidat.nom}, un brilli ${nom} ${v.frase}`} colors={[punt]} />
+          <Brillat text={`${convidat.nom}, un brilli ${nom} ${v.frase}`} colors={[v.color]} />
         </h1>
         <p className={s.mirall}>
           Demana’l a en Marc i posa-te’l davant del mirall, al mateix costat on el veus al dibuix.
@@ -58,18 +58,20 @@ export function Resultat() {
         <section>
           <h2>Per què aquí</h2>
           <p>
-            Vols <strong>{v.perLloc.proposit}</strong>. {v.perLloc.palau}. {v.perLloc.rao}
+            Vols <mark>{v.perLloc.proposit}</mark>. {v.perLloc.palau}. {v.perLloc.rao}
           </p>
           {v.perCostat && <p>{v.perCostat}</p>}
         </section>
         <section>
-          <h2>Per què {nom}</h2>
+          <h2>
+            Per què <mark>{nom}</mark>
+          </h2>
           {v.perColor.raons.map((rao) => (
             <p key={rao}>{rao}</p>
           ))}
           {v.perColor.proposit !== v.perLloc.proposit && (
             <p>
-              Això va per l’altre propòsit: <strong>{v.perColor.proposit}</strong>.
+              Això va per l’altre propòsit: <mark>{v.perColor.proposit}</mark>.
             </p>
           )}
         </section>
@@ -82,8 +84,8 @@ export function Resultat() {
           </h2>
           <p>{AMB_LA_CABRA[animal]}</p>
           <p>
-            En anys xinesos, el {ANY} en fas {edat}, i als {edat} la sort es busca en un lloc
-            concret: {edatALaCara(edat)}.
+            En anys xinesos, el {ANY} en fas <mark>{edat}</mark>, i als {edat} la sort es busca en
+            un lloc concret: {edatALaCara(edat)}.
           </p>
         </section>
         <section>

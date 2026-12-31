@@ -1,16 +1,20 @@
 .taulell {
-  padding: clamp(24px, 5vw, 64px) var(--marge) 56px;
+  max-width: calc(34rem + 2 * var(--marge));
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 64px) var(--marge) 0;
 }
 .taulell h1 {
-  font-size: clamp(3rem, 13vw, 7rem);
-  line-height: 0.95;
+  font-size: clamp(3rem, 13vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 .avis {
-  margin-top: 0.9rem;
-  min-height: 3em;
+  margin-top: 0.7rem;
+  min-height: 3.1em;
+  color: var(--suau);
 }
 .entrada {
-  max-width: 34rem;
+  padding-bottom: 64px;
   display: grid;
   gap: 1.3rem;
   justify-items: start;
@@ -22,18 +26,20 @@
 .entrada input {
   display: block;
   width: 100%;
-  margin-top: 0.3rem;
-  padding: 0.6rem 0.7rem;
+  min-height: 54px;
+  margin-top: 0.4rem;
+  padding: 0.6rem 1.1rem;
   background: var(--paper);
-  border: 2px solid currentColor;
-  border-radius: 0;
+  border: 1px solid var(--fil);
+  border-radius: 16px;
 }
 
 .full {
-  max-width: 34rem;
-  margin: 0.8rem calc(var(--marge) * -1 + 8px) 0;
-  padding: 0;
+  margin: 0.6rem calc(12px - var(--marge)) 0;
+  padding: 8px;
+  border-radius: 20px;
   background: var(--paper);
+  box-shadow: 0 0 0 1px var(--fil);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -58,7 +64,7 @@
   height: 34%;
   margin: 33%;
   border-radius: 50%;
-  background: rgb(27 36 48 / 0.16);
+  background: var(--fil);
 }
 .tot {
   display: flex;
@@ -71,11 +77,13 @@
 .eines {
   position: sticky;
   bottom: 0;
-  max-width: 34rem;
   margin: 0 calc(var(--marge) * -1);
-  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
-  background: var(--tinta);
-  color: var(--paper);
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--paper);
+  box-shadow:
+    0 -1px 0 var(--fil),
+    0 -12px 32px rgb(28 22 40 / 0.08);
 }
 .eines button {
   border: 0;
@@ -86,17 +94,19 @@
 .modes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ecebf1;
 }
 .modes button {
-  min-height: 46px;
-  font: 400 1.35rem/1 var(--titular);
-  border: 2px solid rgb(243 246 249 / 0.45);
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 550;
 }
 .modes button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--tinta);
-  border-color: var(--paper);
+  background: var(--tinta);
+  color: #fff;
 }
 .modes button:disabled {
   opacity: 0.45;
@@ -109,9 +119,10 @@
 }
 .paleta button {
   min-height: 50px;
-  padding: 4px 0;
+  padding: 5px 0;
   display: grid;
   justify-items: center;
+  border-radius: 12px;
   font-size: 0.8125rem;
   line-height: 1.2;
 }
@@ -120,15 +131,8 @@
   height: 26px;
 }
 .paleta button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--tinta);
-}
-@media (min-width: 700px) {
-  .full,
-  .eines {
-    margin-left: 0;
-    margin-right: 0;
-  }
+  background: #ecebf1;
+  box-shadow: 0 0 0 1.5px var(--tinta);
 }
 
 .afegeix {
@@ -151,10 +155,10 @@
 
 .foto {
   position: relative;
-  max-width: 34rem;
-  margin: 0.8rem calc(var(--marge) * -1 + 8px) 0;
+  margin: 0.6rem calc(12px - var(--marge)) 0;
 }
 .foto img {
+  border-radius: 20px;
   display: block;
   width: 100%;
   height: auto;
@@ -172,7 +176,6 @@
 }
 
 .vores {
-  max-width: 34rem;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -186,14 +189,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--fil);
 }
 .vores button {
   width: 46px;
   height: 46px;
   border: 0;
   background: none;
-  font: 400 1.6rem/1 var(--titular);
+  font-size: 1.3rem;
   touch-action: manipulation;
 }
 .recompte {
@@ -203,7 +208,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.1rem;
-  max-width: 34rem;
 }
 .recompte li {
   display: flex;
@@ -216,6 +220,7 @@
   height: 26px;
 }
 .accepta {
+  padding-bottom: 64px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -224,10 +229,4 @@
 }
 .accepta label {
   cursor: pointer;
-}
-@media (min-width: 700px) {
-  .foto {
-    margin-left: 0;
-    margin-right: 0;
-  }
 }

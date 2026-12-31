@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Brillat } from "@/components/Brillat";
 import { Gemma } from "@/components/Gemma";
-import { cartell } from "@/components/tema";
+import { accent } from "@/components/tema";
 import { BRILLIS } from "@/lib/brillis";
 import { treu, useConvidats } from "@/lib/convidats";
 import { consulta } from "@/lib/oracle";
@@ -13,7 +13,7 @@ export default function Lamina() {
   const convidats = useConvidats();
 
   return (
-    <main className={s.lamina} style={cartell("plata")}>
+    <main className={s.lamina} style={accent("plata")}>
       <h1>
         <Brillat text="Els brillis de la nit" colors={["fucsia", "turquesa", "lila", "verd"]} />
       </h1>

@@ -7,9 +7,9 @@
 .punt {
   position: absolute;
   left: 50%;
-  top: 0.23em;
-  width: 0.27em;
-  height: 0.27em;
-  translate: -52% 0;
+  top: 0.21em;
+  width: 0.2em;
+  height: 0.2em;
+  translate: -50% 0;
   overflow: visible;
 }

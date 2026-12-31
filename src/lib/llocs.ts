@@ -37,13 +37,13 @@ export const LLOCS: Record<Lloc, PuntDeCara> = {
   dalt: { x: 200, y: 98, frase: "a dalt de tot del front, tocant als cabells" },
   arrel: { x: 200, y: 252, frase: "a l’arrel del nas, entre els ulls" },
   templa: {
-    x: 70,
-    y: 212,
+    x: 60,
+    y: 206,
     frase: { esquerra: "a la templa esquerra", dreta: "a la templa dreta" },
   },
   cuaUll: {
-    x: 80,
-    y: 258,
+    x: 73,
+    y: 268,
     frase: { esquerra: "a la cua de l’ull esquerre", dreta: "a la cua de l’ull dret" },
   },
   pomul: { x: 100, y: 310, frase: { esquerra: "al pòmul esquerre", dreta: "al pòmul dret" } },

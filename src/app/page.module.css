@@ -1,44 +1,46 @@
 .inici {
-  padding: clamp(18px, 4vw, 56px) var(--marge) 56px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 64px) var(--marge) 64px;
 }
 .titol {
-  line-height: 0.8;
-  letter-spacing: -0.01em;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
 }
 .titol > span {
   display: block;
   white-space: nowrap;
 }
 .gran {
-  font-size: 38.8vw;
-  margin-left: -0.02em;
+  font-size: min(48.6vw, 15.6rem);
+  margin-left: -0.03em;
 }
 .petit {
-  font-size: 18.1vw;
-  margin-top: 0.12em;
+  font-size: min(20vw, 6.45rem);
+  margin: 0.04em 0 0.42em;
 }
 .entrada {
-  margin-top: 2.3rem;
-  max-width: 34ch;
-  font-size: 1.1875rem;
-  line-height: 1.42;
+  margin-top: 1.6rem;
+  color: var(--suau);
+  text-wrap: pretty;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .inici {
+    max-width: 78rem;
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: clamp(40px, 6vw, 110px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(56px, 8vw, 128px);
   }
   .capcalera {
     position: sticky;
-    top: clamp(18px, 4vw, 56px);
+    top: clamp(28px, 6vw, 64px);
     align-self: start;
   }
   .gran {
-    font-size: 19vw;
+    font-size: min(18.6vw, 16.8rem);
   }
   .petit {
-    font-size: 8.85vw;
+    font-size: min(7.7vw, 6.95rem);
   }
 }

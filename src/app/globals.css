@@ -1,7 +1,24 @@
+/* A la Italiana l’u sembla una i: les xifres dels titulars són les de la lletra de llegir. */
+@font-face {
+  font-family: Xifres;
+  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 86%;
+  unicode-range: U+0030-0039;
+}
+
+/* Perla i tinta. El color el posen els brillis, amb --accent i --vel (components/tema.ts). */
 :root {
-  --titular: "Abril Fatface", "Bodoni 72", Didot, serif;
+  --titular: Xifres, Italiana, "Bodoni 72", Didot, serif;
   --lectura: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
-  --marge: clamp(20px, 5vw, 72px);
+  --perla: #f7f7fa;
+  --paper: #fff;
+  --tinta: #1c1628;
+  --suau: #625b70;
+  --fil: #d8d5e0;
+  --marge: clamp(24px, 6vw, 88px);
 }
 *,
 *::before,
@@ -13,16 +30,15 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  background: #d3126c;
+  background: var(--perla);
 }
 body {
-  font: 400 1.125rem/1.5 var(--lectura);
+  font: 400 1.0625rem/1.55 var(--lectura);
+  color: var(--tinta);
   -webkit-font-smoothing: antialiased;
 }
 main {
   min-height: 100dvh;
-  background: var(--camp);
-  color: var(--text);
 }
 h1,
 h2,
@@ -44,7 +60,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 2px solid var(--tinta);
   outline-offset: 4px;
 }
 .nomes-lector {
@@ -55,23 +71,54 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+mark {
+  color: inherit;
+  font-weight: 600;
+  --ratlla: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: linear-gradient(var(--ratlla), var(--ratlla)) 0 88% / 100% 0.36em no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+h2 mark {
+  font-weight: 400;
+}
 .boto {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 54px;
   border: 0;
-  padding: 0.55em 1em 0.62em;
-  background: var(--text);
-  color: var(--contra);
-  font: 400 1.5rem/1.1 var(--titular);
+  border-radius: 999px;
+  padding: 0.8rem 1.7rem;
+  background: var(--tinta);
+  color: #fff;
+  font: 550 1.0625rem/1.2 var(--lectura);
   text-decoration: none;
   text-align: center;
+  transition: scale 0.15s;
 }
 .boto:active {
-  translate: 0 2px;
+  scale: 0.98;
+}
+.boto:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.boto svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 .enllac {
   background: none;
   border: 0;
-  padding: 0.4em 0;
+  padding: 0.5em 0;
+}
+a:not(.boto),
+.enllac {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }

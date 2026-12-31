@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { accent } from "@/components/tema";
 import { Gemma } from "@/components/Gemma";
 import { Signe } from "@/components/Signe";
 import { Revelacio } from "@/components/Revelacio";
@@ -10,6 +11,7 @@ import { carta } from "@/lib/astres";
 import type { Color } from "@/lib/brillis";
 import { afegeix, useConvidats } from "@/lib/convidats";
 import { llegeixLamines } from "@/lib/estoc";
+import { LLISTA } from "@/lib/llista";
 import { deElement } from "@/lib/horoscop";
 import { compta, LAMINA_INICIAL, type Lamina } from "@/lib/lamina";
 import {
@@ -20,7 +22,6 @@ import {
   triaColor,
   type Naixement,
 } from "@/lib/oracle";
-import { TEMES } from "@/lib/temes";
 import s from "./Formulari.module.css";
 
 const MESOS = [
@@ -37,7 +38,6 @@ const MESOS = [
   "de novembre",
   "de desembre",
 ];
-const COLORS_LLISTA: Color[] = ["llima", "turquesa", "daurat", "verd", "plata", "rosa"];
 
 const llegeixData = (dades: FormData): Naixement => ({
   dia: Number(dades.get("dia")),
@@ -189,20 +189,22 @@ export function Formulari() {
         <legend>El {ANY} vull…</legend>
         <p className={s.ajuda}>Tria’n un o dos. El primer decideix a quin lloc de la cara va.</p>
         <ul>
-          {TEMES.map(({ proposit }, i) => {
+          {LLISTA.map(([proposit, color]) => {
             const posat = triats.includes(proposit);
             return (
               <li key={proposit}>
-                <label className={s.opcio} data-apagat={(!posat && ple) || undefined}>
+                <label
+                  className={s.opcio}
+                  style={accent(color)}
+                  data-apagat={(!posat && ple) || undefined}
+                >
                   <input
                     type="checkbox"
                     checked={posat}
                     disabled={!posat && ple}
                     onChange={() => alterna(proposit)}
                   />
-                  <span className={s.forat}>
-                    {posat && <Gemma color={COLORS_LLISTA[i % COLORS_LLISTA.length]!} />}
-                  </span>
+                  <span className={s.forat}>{posat && <Gemma color={color} />}</span>
                   {proposit}
                 </label>
               </li>
@@ -228,6 +230,7 @@ export function Formulari() {
 
       {avis("envia")}
       <button className={`boto ${s.envia}`}>
+        <Gemma color="fucsia" />
         {cercant ? "Mirant què queda…" : "Troba’m el brilli"}
       </button>
 

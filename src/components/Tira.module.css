@@ -1,0 +1,10 @@
+.tira {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(var(--fil), var(--fil)) center / 100% 1px no-repeat;
+}
+.tira svg {
+  width: clamp(10px, 3vw, 15px);
+  height: clamp(10px, 3vw, 15px);
+}
