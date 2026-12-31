@@ -6,13 +6,13 @@ Tot passa al navegador: no hi ha servidor, i els noms i les dates només es dese
 
 ## Com es decideix
 
-| Què | D’on surt |
-| --- | --- |
-| Lloc de la cara | Del primer propòsit, segons els dotze palaus de la fisiognomia xinesa: el nas és la riquesa, les temples els viatges… |
-| Color | De l’element que més falta als signes de l’any, el mes i el dia de naixement. L’explicació el lliga amb l’últim propòsit. |
-| Costat | Any yang, esquerra; any yin, dreta. |
-| Vermell | Per a les cabres, perquè el 2027 és el seu any i porta sort. |
-| Blau fosc | Només n’hi ha dos: per a qui fa anys entre el 30 de desembre i el 2 de gener. |
+| Què             | D’on surt                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Lloc de la cara | Del primer propòsit, segons els dotze palaus de la fisiognomia xinesa: el nas és la riquesa, les temples els viatges…     |
+| Color           | De l’element que més falta als signes de l’any, el mes i el dia de naixement. L’explicació el lliga amb l’últim propòsit. |
+| Costat          | Any yang, esquerra; any yin, dreta.                                                                                       |
+| Vermell         | Per a les cabres, perquè el 2027 és el seu any i porta sort.                                                              |
+| Blau fosc       | Només n’hi ha dos: per a qui fa anys entre el 30 de desembre i el 2 de gener.                                             |
 
 Si un color s’ha acabat, en toca el següent que convé. Les mateixes dades i el mateix estoc donen sempre el mateix brilli.
 
@@ -39,7 +39,22 @@ Al gist només hi ha quantitats: cap nom ni cap data.
 ```sh
 npm install
 npm run dev
-npm test
 ```
 
-Next.js amb exportació estàtica, React i TypeScript. Cada `push` a `main` la publica a GitHub Pages amb GitHub Actions (cal tenir **Settings → Pages → Source: GitHub Actions**).
+`npm install` també prepara [semantic-git](https://github.com/MarcLlobet/semantic-git): `git feat`, `git fix`, `git docs`, `git test`, `git ci` i `git chore` escriuen el commit amb el format bo, i qualsevol altre es rebutja.
+
+## Comprovacions
+
+`npm run check` passa el mateix que la CI:
+
+| Ordre                   | Què mira                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run format:check`  | Prettier. `npm run format` ho arregla.                                                        |
+| `npm run lint`          | ESLint, amb regles de tipus, React i Next.                                                    |
+| `npm run typecheck`     | TypeScript.                                                                                   |
+| `npm run ts-only`       | Que no s’hi coli cap fitxer JavaScript, amb [ts-only](https://github.com/MarcLlobet/ts-only). |
+| `npm run test:coverage` | Els tests i la cobertura mínima.                                                              |
+
+Els tests són a `test/`. Els de `cami.test.tsx` fan el camí sencer (formulari, resultat, llista i taulell) amb les pantalles de debò; només GitHub és de mentida (`test/ajuda/github.ts`).
+
+Next.js amb exportació estàtica, React i TypeScript. Cada `push` a `main` passa totes les comprovacions i, si van bé, es publica a GitHub Pages (cal tenir **Settings → Pages → Source: GitHub Actions**).
