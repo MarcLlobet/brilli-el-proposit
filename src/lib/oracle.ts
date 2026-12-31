@@ -1,11 +1,12 @@
 import { carta, ELEMENTS, elementsPerFalta, type Carta, type Element } from "./astres.ts";
 import { BRILLIS, type Color } from "./brillis.ts";
-import { ESTOC_INICIAL, type Estoc } from "./estoc.ts";
 import { AMB_ARTICLE, COLORS_DE, deElement, elementDe, RAO_BLAU } from "./horoscop.ts";
+import { compta, LAMINA_INICIAL, type Estoc } from "./lamina.ts";
 import { situa, type Lloc } from "./llocs.ts";
 import { TEMA_LLIURE, TEMES } from "./temes.ts";
 
 export const ANY = 2027;
+const ESTOC_INICIAL = compta(LAMINA_INICIAL);
 export const MAX_PROPOSITS = 2;
 
 export interface Naixement {

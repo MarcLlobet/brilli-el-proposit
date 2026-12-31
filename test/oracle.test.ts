@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANIMALS, anyXines, carta, elementsPerFalta } from "../src/lib/astres.ts";
 import type { Color } from "../src/lib/brillis.ts";
-import { aplica, COLORS, ESTOC_INICIAL, interpreta, type Estoc } from "../src/lib/estoc.ts";
+import { escriu, interpreta } from "../src/lib/estoc.ts";
 import { elementDe } from "../src/lib/horoscop.ts";
-import { LAMINA } from "../src/lib/lamina.ts";
+import { aplica, COLORS, compta, files, LAMINA_BUIDA, LAMINA_INICIAL, type Estoc } from "../src/lib/lamina.ts";
 import { LLOCS } from "../src/lib/llocs.ts";
 import { colorsPerOrdre, consulta, dataValida, polirProposit, temaDe, triaColor } from "../src/lib/oracle.ts";
 import { TEMA_LLIURE, TEMES } from "../src/lib/temes.ts";
 
 const anna = { nom: "Anna", dia: 14, mes: 3, any: 1990, proposits: ["fer més esport"] };
+const ESTOC_INICIAL = compta(LAMINA_INICIAL);
 const estocAmb = (canvis: Partial<Estoc>): Estoc => ({ ...ESTOC_INICIAL, ...canvis });
 
 test("l’any xinès comença quan toca", () => {
@@ -42,15 +43,14 @@ test("les cabres van de vermell: és el seu any", () => {
 test("si un color s’acaba, en toca un altre; si s’acaben tots, cap", () => {
   const primer = triaColor(anna, ESTOC_INICIAL)!;
   assert.notEqual(triaColor(anna, estocAmb({ [primer]: 0 })), primer);
-  assert.equal(triaColor(anna, interpreta("{}")), null);
+  assert.equal(triaColor(anna, compta(interpreta("{}"))), null);
   assert.equal(new Set(colorsPerOrdre(anna)).size, COLORS.length);
 });
 
 test("la làmina transcrita és sencera", () => {
-  assert.equal(LAMINA.length, 35);
-  assert.ok(LAMINA.every((fila) => fila.length === 16 && fila.every(Boolean)));
+  assert.equal(LAMINA_INICIAL.length, 560);
+  assert.equal(Object.values(ESTOC_INICIAL).reduce((a, b) => a + b), 560);
   assert.ok(COLORS.every((c) => ESTOC_INICIAL[c] > 0));
-  console.log(ESTOC_INICIAL);
 });
 
 test("el blau fosc es reserva per a Cap d’Any", () => {
@@ -58,14 +58,22 @@ test("el blau fosc es reserva per a Cap d’Any", () => {
   assert.equal(colorsPerOrdre(anna).at(-1), "blau");
 });
 
-test("els moviments del taulell mai no baixen de zero", () => {
-  const e = aplica(ESTOC_INICIAL, { blau: -5, plata: -1, verd: 2 });
-  assert.deepEqual([e.blau, e.plata, e.verd], [0, ESTOC_INICIAL.plata - 1, ESTOC_INICIAL.verd + 2]);
+test("treure i canviar brillis de la làmina", () => {
+  const l = aplica(LAMINA_INICIAL, { 0: ".", 1: "B" });
+  assert.deepEqual([compta(l).daurat, compta(l).plata, compta(l).blau], [36, 150, 3]);
 });
 
-test("un gist mal editat no trenca res", () => {
-  const e = interpreta('{"plata": "3", "verd": -2, "lila": "molts", "altre": 9}');
-  assert.deepEqual([e.plata, e.verd, e.lila, e.blau], [3, 0, 0, 0]);
+test("el gist va i torna, i no es trenca si s’edita malament", () => {
+  const l = aplica(LAMINA_INICIAL, { 5: ".", 559: "E" });
+  assert.equal(interpreta(escriu(l)), l);
+  assert.equal(files(l).length, 35);
+  assert.equal(interpreta('{"lamina": []}'), LAMINA_BUIDA);
+  assert.equal(compta(interpreta('{"lamina": ["DS?x", 7]}')).daurat, 1);
+});
+
+test("un gist antic, només amb quantitats, es converteix en làmina", () => {
+  const e = compta(interpreta('{"plata": 3, "verd": -2, "lila": "molts", "blau": 9}'));
+  assert.deepEqual([e.plata, e.verd, e.lila, e.blau], [3, 0, 0, 2]);
 });
 
 test("el primer propòsit mana el lloc, i cada tema té el seu", () => {

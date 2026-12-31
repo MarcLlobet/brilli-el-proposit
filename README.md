@@ -18,7 +18,9 @@ Si un color s’ha acabat, en toca el següent que convé. Les mateixes dades i 
 
 ## L’estoc
 
-El nombre de brillis que queden viu en un gist públic, `brillis.json`. Els convidats només el llegeixen. Qui reparteix obre `/taulell`, hi posa una clau de GitHub que només pot escriure gists i resta cada brilli que dona. La clau es desa en aquell navegador i no és enlloc del codi. Si el gist no existeix, el taulell el crea. Demanar un brilli no resta res: només compta el que es marca al taulell. Si no hi ha connexió, val l’últim estoc llegit, i el taulell guarda els brillis donats fins que els pot desar.
+La làmina viu en un gist públic, `brillis.json`: una lletra per brilli i un punt on ja no n’hi ha. Els convidats només la llegeixen. Qui reparteix obre `/taulell`, hi posa una clau de GitHub que només pot escriure gists i edita la làmina perquè sigui igual que la de debò: treu brillis, els torna o els canvia de color. La clau es desa en aquell navegador i no és enlloc del codi. Si el gist no existeix, el taulell el crea.
+
+Demanar un brilli no resta res: només compta el que es toca al taulell. Sense connexió, els convidats fan servir l’última làmina llegida, i el taulell guarda els canvis fins que els pot desar.
 
 Al gist només hi ha quantitats: cap nom ni cap data.
 

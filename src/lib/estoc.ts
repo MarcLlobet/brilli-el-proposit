@@ -1,35 +1,41 @@
-import { BRILLIS, type Color } from "./brillis.ts";
-import { LAMINA } from "./lamina.ts";
+import { aplica, BUIT, colorDe, COLUMNES, compta, files, LAMINA_INICIAL, MIDA, type Estoc, type Lamina } from "./lamina.ts";
 
 /**
- * Quants brillis queden de cada color, en un gist públic.
- * Els convidats només el llegeixen; l’escriu qui reparteix, des de /taulell i amb la seva clau.
+ * La làmina tal com està ara, en un gist públic.
+ * Els convidats només la llegeixen; l’escriu qui reparteix, des de /taulell i amb la seva clau.
  */
-export type Estoc = Record<Color, number>;
-
 const USUARI = "MarcLlobet";
 const FITXER = "brillis.json";
 const API = "https://api.github.com";
 const CLAU_ID = "brilli-gist";
 
-export const COLORS = Object.keys(BRILLIS) as Color[];
-
-/** El que hi ha a la làmina sencera. Es corregeix des del taulell. */
-export const ESTOC_INICIAL = Object.fromEntries(
-  COLORS.map((c) => [c, LAMINA.flat().filter((x) => x === c).length]),
-) as Estoc;
-
-export const totalBrillis = (e: Estoc) => COLORS.reduce((t, c) => t + e[c], 0);
-
-export function interpreta(text: string): Estoc {
-  const dades = JSON.parse(text) as Partial<Record<Color, unknown>>;
-  return Object.fromEntries(
-    COLORS.map((c) => {
-      const n = Number(dades[c]);
-      return [c, Number.isInteger(n) && n > 0 ? n : 0];
-    }),
-  ) as Estoc;
+/** Quan només se saben les quantitats, es buida la làmina de baix a dalt fins que quadren. */
+function desDeQuantitats(quantitats: Partial<Record<keyof Estoc, unknown>>): Lamina {
+  const queden = new Map<string, number>();
+  return aplica(
+    LAMINA_INICIAL,
+    Object.fromEntries(
+      [...LAMINA_INICIAL].map((lletra, i) => {
+        const n = queden.get(lletra) ?? Number(quantitats[colorDe(lletra)!] ?? 0);
+        queden.set(lletra, n - 1);
+        return [i, n > 0 ? lletra : BUIT];
+      }),
+    ),
+  );
 }
+
+export function interpreta(text: string): Lamina {
+  const dades = JSON.parse(text) as { lamina?: unknown } & Partial<Record<keyof Estoc, unknown>>;
+  if (!Array.isArray(dades.lamina)) return desDeQuantitats(dades);
+  return Array.from({ length: MIDA }, (_, i) => {
+    const lletra = String((dades.lamina as unknown[])[Math.floor(i / COLUMNES)] ?? "")[i % COLUMNES];
+    return lletra && colorDe(lletra) ? lletra : BUIT;
+  }).join("");
+}
+
+/** Les quantitats hi són per llegir-les; la que mana és la làmina. */
+export const escriu = (lamina: Lamina) =>
+  `${JSON.stringify({ ...compta(lamina), lamina: files(lamina) }, null, 2)}\n`;
 
 interface Gist {
   id: string;
@@ -58,33 +64,27 @@ async function busca(init?: RequestInit): Promise<Gist | undefined> {
   return gist;
 }
 
-/** Brillis donats (−) o tornats (+) que encara no són al gist. */
-export type Moviments = Partial<Record<Color, number>>;
-
-export const aplica = (estoc: Estoc, moviments: Moviments) =>
-  Object.fromEntries(COLORS.map((c) => [c, Math.max(0, estoc[c] + (moviments[c] ?? 0))])) as Estoc;
-
-const ULTIM = "brilli-estoc";
-let recent: { estoc: Estoc; quan: number } | null = null;
+const ULTIM = "brilli-lamina";
+let recent: { lamina: Lamina; quan: number } | null = null;
 
 /**
  * Lectura dels convidats, sense clau. Si no hi ha connexió val l’últim que va dir el taulell;
  * null només si no se n’ha sabut mai res.
  */
-export async function llegeixEstoc(): Promise<Estoc | null> {
-  if (recent && Date.now() - recent.quan < 20_000) return recent.estoc;
-  const estoc = await consultaGist();
+export async function llegeixLamina(): Promise<Lamina | null> {
+  if (recent && Date.now() - recent.quan < 20_000) return recent.lamina;
+  const lamina = await consultaGist();
   try {
-    if (!estoc) return interpreta(localStorage.getItem(ULTIM) ?? "");
-    localStorage.setItem(ULTIM, JSON.stringify(estoc));
+    if (!lamina) return interpreta(localStorage.getItem(ULTIM) ?? "");
+    localStorage.setItem(ULTIM, escriu(lamina));
   } catch {
-    if (!estoc) return null;
+    if (!lamina) return null;
   }
-  recent = { estoc, quan: Date.now() };
-  return estoc;
+  recent = { lamina, quan: Date.now() };
+  return lamina;
 }
 
-async function consultaGist(): Promise<Estoc | null> {
+async function consultaGist(): Promise<Lamina | null> {
   try {
     const gist = await busca();
     // L’adreça porta la versió, o sigui que mai no ve d’una còpia antiga.
@@ -104,26 +104,26 @@ const ambClau = (clau: string): RequestInit => ({
   headers: { Authorization: `Bearer ${clau}`, Accept: "application/vnd.github+json" },
 });
 
-const cos = (estoc: Estoc) => ({ [FITXER]: { content: `${JSON.stringify(estoc, null, 2)}\n` } });
+const cos = (lamina: Lamina) => ({ [FITXER]: { content: escriu(lamina) } });
 
 /** Lectura de qui reparteix. Si el gist encara no existeix, el crea. */
-export async function obreEstoc(clau: string): Promise<{ id: string; estoc: Estoc }> {
+export async function obreLamina(clau: string): Promise<{ id: string; lamina: Lamina }> {
   const init = ambClau(clau);
   const id = (await busca(init))?.id;
   if (id) {
     const gist = JSON.parse(await text(`${API}/gists/${id}`, init)) as Gist;
-    return { id, estoc: interpreta(gist.files[FITXER]!.content!) };
+    return { id, lamina: interpreta(gist.files[FITXER]!.content!) };
   }
   const creat = JSON.parse(
     await text(`${API}/gists`, {
       ...init,
       method: "POST",
-      body: JSON.stringify({ description: "Brillis que queden per a Cap d’Any", public: true, files: cos(ESTOC_INICIAL) }),
+      body: JSON.stringify({ description: "Brillis que queden per a Cap d’Any", public: true, files: cos(LAMINA_INICIAL) }),
     }),
   ) as Gist;
   memoria.id = creat.id;
-  return { id: creat.id, estoc: ESTOC_INICIAL };
+  return { id: creat.id, lamina: LAMINA_INICIAL };
 }
 
-export const desaEstoc = (clau: string, id: string, estoc: Estoc) =>
-  text(`${API}/gists/${id}`, { ...ambClau(clau), method: "PATCH", body: JSON.stringify({ files: cos(estoc) }) });
+export const desaLamina = (clau: string, id: string, lamina: Lamina) =>
+  text(`${API}/gists/${id}`, { ...ambClau(clau), method: "PATCH", body: JSON.stringify({ files: cos(lamina) }) });

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { FACETES, ompleFaceta, TAULA } from "@/lib/gemma";
-import { LAMINA } from "@/lib/lamina";
+import { colorDe, COLUMNES, MIDA, type Lamina } from "@/lib/lamina";
 import s from "./Revelacio.module.css";
 
 const DURADA = 2100;
@@ -32,8 +32,8 @@ function segell(color: Color, mida: number) {
 
 const limita = (n: number) => Math.min(1, Math.max(0, n));
 
-/** La làmina sencera: els brillis es desenganxen fins que només queda el teu. */
-export function Revelacio({ color, alFinal }: { color: Color; alFinal: () => void }) {
+/** La làmina tal com està ara: els brillis es desenganxen fins que només queda el teu. */
+export function Revelacio({ color, lamina, alFinal }: { color: Color; lamina: Lamina; alFinal: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const final = useRef(alFinal);
   useEffect(() => {
@@ -67,7 +67,7 @@ export function Revelacio({ color, alFinal }: { color: Color; alFinal: () => voi
         x: (col + 0.5) * pas,
         y: (fila + 0.5) * pas,
         meu: col === triat.col && fila === triat.fila,
-        img: segells.get(LAMINA[fila % LAMINA.length]![col]!)!,
+        img: segells.get(colorDe(lamina[(fila * COLUMNES + col) % MIDA]) as Color),
         surt: 250 + Math.random() * 850,
         gir: (Math.random() - 0.5) * 5,
         cau: h * (0.5 + Math.random() * 0.6),
@@ -80,7 +80,7 @@ export function Revelacio({ color, alFinal }: { color: Color; alFinal: () => voi
       const t = ara - inici;
       g.clearRect(0, 0, w, h);
       for (const b of brillis) {
-        if (b.meu) continue;
+        if (b.meu || !b.img) continue;
         const p = limita((t - b.surt) / 600);
         if (p >= 1) continue;
         g.save();
@@ -101,7 +101,7 @@ export function Revelacio({ color, alFinal }: { color: Color; alFinal: () => voi
     };
     marc = requestAnimationFrame(pinta);
     return () => cancelAnimationFrame(marc);
-  }, [color]);
+  }, [color, lamina]);
 
   return (
     <div className={s.vel} role="status">

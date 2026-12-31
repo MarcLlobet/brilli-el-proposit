@@ -9,8 +9,9 @@ import { Cara } from "@/components/Cara";
 import { cartell } from "@/components/tema";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { canvia, useConvidats } from "@/lib/convidats";
-import { llegeixEstoc, type Estoc } from "@/lib/estoc";
+import { llegeixLamina } from "@/lib/estoc";
 import { AMB_LA_CABRA, deElement, edatALaCara } from "@/lib/horoscop";
+import { compta, type Estoc } from "@/lib/lamina";
 import { ANY, consulta, triaColor, type Convidat } from "@/lib/oracle";
 import s from "./Resultat.module.css";
 
@@ -94,7 +95,7 @@ function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
 
   useEffect(() => {
     const mira = () => {
-      if (document.visibilityState === "visible") void llegeixEstoc().then(setEstoc);
+      if (document.visibilityState === "visible") void llegeixLamina().then((l) => setEstoc(l === null ? null : compta(l)));
     };
     mira();
     document.addEventListener("visibilitychange", mira);

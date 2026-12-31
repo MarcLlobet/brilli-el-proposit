@@ -9,8 +9,9 @@ import { Revelacio } from "@/components/Revelacio";
 import { carta } from "@/lib/astres";
 import type { Color } from "@/lib/brillis";
 import { afegeix, useConvidats } from "@/lib/convidats";
-import { llegeixEstoc } from "@/lib/estoc";
+import { llegeixLamina } from "@/lib/estoc";
 import { deElement } from "@/lib/horoscop";
+import { compta, LAMINA_INICIAL, type Lamina } from "@/lib/lamina";
 import { ANY, dataValida, MAX_PROPOSITS, polirProposit, triaColor, type Naixement } from "@/lib/oracle";
 import { TEMES } from "@/lib/temes";
 import s from "./Formulari.module.css";
@@ -28,8 +29,8 @@ const llegeixData = (dades: FormData): Naixement => ({
 });
 
 /** L’estoc no pot fer esperar ningú: si triga, tirem sense. */
-const estocDePressa = () =>
-  Promise.race([llegeixEstoc(), new Promise<null>((r) => setTimeout(r, 3500, null))]);
+const laminaDePressa = () =>
+  Promise.race([llegeixLamina(), new Promise<null>((r) => setTimeout(r, 3500, null))]);
 
 export function Formulari() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export function Formulari() {
   const [triats, setTriats] = useState<string[]>([]);
   const [propi, setPropi] = useState("");
   const [error, setError] = useState<{ camp: string; text: string } | null>(null);
-  const [revela, setRevela] = useState<{ id: string; color: Color } | null>(null);
+  const [revela, setRevela] = useState<{ id: string; color: Color; lamina: Lamina } | null>(null);
   const [naixement, setNaixement] = useState<Naixement | null>(null);
   const [cercant, setCercant] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -73,7 +74,8 @@ export function Formulari() {
 
     setError(null);
     setCercant(true);
-    const color = triaColor(n, await estocDePressa());
+    const lamina = await laminaDePressa();
+    const color = triaColor(n, lamina === null ? null : compta(lamina));
     setCercant(false);
     if (!color) return setError({ camp: "envia", text: "S’han acabat els brillis: no en queda cap de cap color." });
 
@@ -81,7 +83,7 @@ export function Formulari() {
     const desti = `/brilli?id=${convidat.id}`;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return router.push(desti);
     router.prefetch(desti);
-    setRevela({ id: convidat.id, color });
+    setRevela({ id: convidat.id, color, lamina: lamina ?? LAMINA_INICIAL });
   }
 
   const avis = (...camps: string[]) =>
@@ -155,7 +157,7 @@ export function Formulari() {
         </Link>
       )}
 
-      {revela && <Revelacio color={revela.color} alFinal={() => router.push(`/brilli?id=${revela.id}`)} />}
+      {revela && <Revelacio color={revela.color} lamina={revela.lamina} alFinal={() => router.push(`/brilli?id=${revela.id}`)} />}
     </form>
   );
 }
