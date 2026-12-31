@@ -1,0 +1,15 @@
+.paraula {
+  white-space: nowrap;
+}
+.i {
+  position: relative;
+}
+.punt {
+  position: absolute;
+  left: 50%;
+  top: 0.23em;
+  width: 0.27em;
+  height: 0.27em;
+  translate: -52% 0;
+  overflow: visible;
+}

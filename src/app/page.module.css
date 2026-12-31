@@ -1,0 +1,19 @@
+.inici {
+  padding: clamp(18px, 4vw, 56px) var(--marge) 56px;
+}
+.titol { line-height: 0.8; letter-spacing: -0.01em; }
+.titol > span { display: block; white-space: nowrap; }
+.gran { font-size: 38.8vw; margin-left: -0.02em; }
+.petit { font-size: 18.1vw; margin-top: 0.12em; }
+.entrada { margin-top: 2.3rem; max-width: 34ch; font-size: 1.1875rem; line-height: 1.42; }
+
+@media (min-width: 900px) {
+  .inici {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 110px);
+  }
+  .capcalera { position: sticky; top: clamp(18px, 4vw, 56px); align-self: start; }
+  .gran { font-size: 19vw; }
+  .petit { font-size: 8.85vw; }
+}
