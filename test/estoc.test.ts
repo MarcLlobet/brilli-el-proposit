@@ -54,22 +54,24 @@ describe("el convidat", () => {
 describe("qui reparteix", () => {
   test("si el gist no existeix, el crea amb la làmina de la foto", async () => {
     const github = new GitHub(null);
-    const { id, lamines } = await estoc.obreLamines(CLAU_BONA);
+    const { id, nit } = await estoc.obreNit(CLAU_BONA);
     expect(id).toBe("abc");
-    expect(lamines).toEqual([LAMINA_INICIAL]);
+    expect(nit).toEqual({ lamines: [LAMINA_INICIAL], posats: [] });
     expect(github.llegeix().plata).toBe(compta([LAMINA_INICIAL]).plata);
   });
 
   test("el que desa és el que llegeixen els altres", async () => {
     new GitHub(estoc.escriu([LAMINA_INICIAL]));
-    await estoc.desaLamines(CLAU_BONA, "abc", [petita]);
+    await estoc.desaNit(CLAU_BONA, "abc", { lamines: [petita], posats: [] });
     expect(await estoc.llegeixLamines()).toEqual([petita]);
   });
 
   test("amb una clau dolenta no pot fer res", async () => {
     const github = new GitHub(estoc.escriu([petita]));
-    await expect(estoc.obreLamines("dolenta")).rejects.toThrow("401");
-    await expect(estoc.desaLamines("dolenta", "abc", [])).rejects.toThrow("401");
+    await expect(estoc.obreNit("dolenta")).rejects.toThrow("401");
+    await expect(estoc.desaNit("dolenta", "abc", { lamines: [], posats: [] })).rejects.toThrow(
+      "401",
+    );
     expect(github.llegeix().blau).toBe(2);
   });
 
@@ -81,8 +83,8 @@ describe("qui reparteix", () => {
       if (new Headers(init?.headers).has("Authorization")) visites.push(new URL(url).host);
       return real(url, init);
     });
-    await estoc.obreLamines(CLAU_BONA);
-    await estoc.desaLamines(CLAU_BONA, "abc", [petita]);
+    await estoc.obreNit(CLAU_BONA);
+    await estoc.desaNit(CLAU_BONA, "abc", { lamines: [petita], posats: [] });
     expect(new Set(visites)).toEqual(new Set(["api.github.com"]));
   });
 });

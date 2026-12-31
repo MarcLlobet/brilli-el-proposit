@@ -48,7 +48,10 @@ export const useConvidats = () =>
   useSyncExternalStore<Convidat[] | null>(subscriu, llegeix, () => null);
 
 export function afegeix(dades: Omit<Convidat, "id">): Convidat {
-  const convidat = { ...dades, id: Date.now().toString(36) };
+  const convidat = {
+    ...dades,
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+  };
   desa([...llegeix(), convidat]);
   return convidat;
 }

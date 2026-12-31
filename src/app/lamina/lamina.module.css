@@ -49,7 +49,16 @@
   font: 400 1.8rem/1.15 var(--titular);
   overflow-wrap: anywhere;
 }
-.nota {
-  margin-top: 1.4rem;
+.lamina h2 {
+  margin-top: 1rem;
+  font-size: 2rem;
+}
+.lamina li > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
   color: var(--suau);
+}
+.lamina li mark {
+  color: var(--tinta);
 }

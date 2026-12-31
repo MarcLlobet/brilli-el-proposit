@@ -2,7 +2,7 @@ import { carta, ELEMENTS, elementsPerFalta, type Carta, type Element } from "./a
 import { BRILLIS, type Color } from "./brillis.ts";
 import { AMB_ARTICLE, COLORS_DE, deElement, elementDe, RAO_BLAU } from "./horoscop.ts";
 import { compta, LAMINA_INICIAL, type Estoc } from "./lamina.ts";
-import { situa, type Lloc } from "./llocs.ts";
+import { type Costat, situa, type Lloc } from "./llocs.ts";
 import { TEMA_LLIURE, TEMES } from "./temes.ts";
 
 export const ANY = 2027;
@@ -27,6 +27,7 @@ export interface Convidat extends Naixement {
 export interface Veredicte {
   color: Color;
   lloc: Lloc;
+  costat: Costat;
   x: number;
   y: number;
   frase: string;
@@ -129,11 +130,13 @@ export function consulta(convidat: Omit<Convidat, "id">): Veredicte {
   const color = convidat.color ?? triaColor(convidat, null)!;
 
   const { lloc, palau, raoLloc } = temaDe(primer);
-  const { x, y, frase, teCostat } = situa(lloc, c.yang ? "esquerra" : "dreta");
+  const costat: Costat = c.yang ? "esquerra" : "dreta";
+  const { x, y, frase, teCostat } = situa(lloc, costat);
 
   return {
     color,
     lloc,
+    costat,
     x,
     y,
     frase,

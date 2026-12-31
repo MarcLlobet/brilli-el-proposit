@@ -1,4 +1,5 @@
 import { BRILLIS, type Color } from "./brillis.ts";
+import type { Nit, Posat } from "./posats.ts";
 
 export type Estoc = Record<Color, number>;
 
@@ -107,10 +108,14 @@ export interface Canvis {
   brillis?: Record<string, string>;
   noves?: Lamina[];
   tretes?: string[];
+  /** Brillis donats a algú; el mateix convidat no hi surt mai dues vegades */
+  posats?: Posat[];
+  oblidats?: string[];
 }
 
 export const senseCanvis = (c: Canvis) =>
-  !Object.keys(c.brillis ?? {}).length && !c.noves?.length && !c.tretes?.length;
+  !Object.keys(c.brillis ?? {}).length &&
+  ![c.noves, c.tretes, c.posats, c.oblidats].some((l) => l?.length);
 
 export function aplica(
   lamines: Lamina[],
@@ -132,10 +137,22 @@ export function aplica(
   return totes.map(retoca);
 }
 
+export const aplicaNit = ({ lamines, posats }: Nit, canvis: Canvis): Nit => {
+  const { posats: nous = [], oblidats = [] } = canvis;
+  return {
+    lamines: aplica(lamines, canvis),
+    posats: [...posats.filter((p) => !nous.some((n) => n.id === p.id)), ...nous].filter(
+      (p) => !oblidats.includes(p.id),
+    ),
+  };
+};
+
 /** Els canvis de «b» fets a sobre dels de «a». */
 export function suma(a: Canvis, b: Canvis): Canvis {
   const noves = b.noves ?? [];
   const tretes = b.tretes ?? [];
+  const posats = b.posats ?? [];
+  const oblidats = b.oblidats ?? [];
   return {
     brillis: { ...a.brillis, ...b.brillis },
     noves: [
@@ -144,6 +161,18 @@ export function suma(a: Canvis, b: Canvis): Canvis {
     ],
     tretes: [
       ...new Set([...(a.tretes ?? []).filter((id) => !noves.some((n) => n.id === id)), ...tretes]),
+    ],
+    posats: [
+      ...(a.posats ?? []).filter(
+        (p) => !posats.some((n) => n.id === p.id) && !oblidats.includes(p.id),
+      ),
+      ...posats,
+    ],
+    oblidats: [
+      ...new Set([
+        ...(a.oblidats ?? []).filter((id) => !posats.some((n) => n.id === id)),
+        ...oblidats,
+      ]),
     ],
   };
 }

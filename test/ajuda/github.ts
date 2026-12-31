@@ -18,6 +18,7 @@ export class GitHub {
   llegeix() {
     return JSON.parse(this.gist ?? "null") as Record<string, number> & {
       lamines: { id: string; ara: string[] }[];
+      posats: { nom: string; color: string }[];
     };
   }
 

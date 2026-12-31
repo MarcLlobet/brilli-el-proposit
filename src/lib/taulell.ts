@@ -1,5 +1,6 @@
-import { desaLamines, obreLamines } from "./estoc.ts";
-import { aplica, type Canvis, type Lamina, senseCanvis, suma } from "./lamina.ts";
+import { desaNit, obreNit } from "./estoc.ts";
+import { aplicaNit, BUIT, type Canvis, colorDe, type Lamina, senseCanvis, suma } from "./lamina.ts";
+import type { Nit, Posat } from "./posats.ts";
 
 /**
  * L’estat del taulell, fora de React: què hi ha al gist, què falta desar-hi i què es pot desfer.
@@ -9,6 +10,7 @@ export interface EstatTaulell {
   id: string;
   /** null fins que s’obre amb una clau bona */
   lamines: Lamina[] | null;
+  posats: Posat[];
   avis: string;
   potDesfer: boolean;
 }
@@ -20,7 +22,7 @@ const CADUCA = 15_000;
 const CADA = 20_000;
 const PASSOS = 50;
 
-const TANCAT: EstatTaulell = { id: "", lamines: null, avis: "", potDesfer: false };
+const TANCAT: EstatTaulell = { id: "", lamines: null, posats: [], avis: "", potDesfer: false };
 
 const missatge = (codi: string) => {
   if (codi === "401")
@@ -41,17 +43,19 @@ function llegeixPendents(): Canvis {
 export function creaTaulell() {
   let estat = TANCAT;
   let clau = "";
-  let gist: { lamines: Lamina[]; quan: number } | null = null;
+  let gist: { nit: Nit; quan: number } | null = null;
   let cua: Canvis = {};
   let passos: Canvis[] = [];
   let desant = false;
   const oients = new Set<() => void>();
 
   function publica(canvis: Partial<EstatTaulell> = {}) {
+    const nit = gist && aplicaNit(gist.nit, cua);
     estat = {
       ...estat,
       ...canvis,
-      lamines: gist && aplica(gist.lamines, cua),
+      lamines: nit?.lamines ?? null,
+      posats: nit?.posats ?? [],
       potDesfer: passos.length > 0,
     };
     oients.forEach((avisa) => avisa());
@@ -65,11 +69,11 @@ export function creaTaulell() {
   async function obre(novaClau: string) {
     publica({ avis: "Obrint el gist…" });
     try {
-      const { id, lamines } = await obreLamines(novaClau);
+      const { id, nit } = await obreNit(novaClau);
       localStorage.setItem(CLAU, novaClau);
       clau = novaClau;
       cua = llegeixPendents();
-      gist = { lamines, quan: Date.now() };
+      gist = { nit, quan: Date.now() };
       publica({ id, avis: "" });
       await sincronitza();
     } catch (e) {
@@ -84,14 +88,14 @@ export function creaTaulell() {
     desant = true;
     try {
       if (Date.now() - gist.quan > CADUCA) {
-        gist = { lamines: (await obreLamines(clau)).lamines, quan: Date.now() };
+        gist = { nit: (await obreNit(clau)).nit, quan: Date.now() };
         publica();
       }
       while (!senseCanvis(cua)) {
         const ara = cua;
-        const lamines = aplica(gist.lamines, ara);
-        await desaLamines(clau, estat.id, lamines);
-        gist = { lamines, quan: Date.now() };
+        const nit = aplicaNit(gist.nit, ara);
+        await desaNit(clau, estat.id, nit);
+        gist = { nit, quan: Date.now() };
         // Els canvis es poden repetir sense perill: si se n’ha fet cap mentre es desava, tornen a passar tots.
         if (cua === ara) posaCua({});
       }
@@ -137,6 +141,31 @@ export function creaTaulell() {
         perPosicio((_, nova) => nova),
         perPosicio((i) => ara[i]!),
       );
+    },
+
+    /** Dona un brilli de la làmina a algú: compta el que surt de debò, no el que li havia tocat. */
+    dona(posat: Posat, id: string, casella: number) {
+      const lletra = busca(id)?.ara[casella];
+      const color = colorDe(lletra);
+      if (!lletra || !color) return false;
+      const abans = estat.posats.find((p) => p.id === posat.id);
+      const on = `${id}:${casella}`;
+      canvia(
+        { brillis: { [on]: BUIT }, posats: [{ ...posat, color }] },
+        { brillis: { [on]: lletra }, ...(abans ? { posats: [abans] } : { oblidats: [posat.id] }) },
+      );
+      return true;
+    },
+
+    /** L’apunta a la llista sense tocar la làmina, si el brilli ja s’havia tret. */
+    apunta(posat: Posat) {
+      const abans = estat.posats.find((p) => p.id === posat.id);
+      canvia({ posats: [posat] }, abans ? { posats: [abans] } : { oblidats: [posat.id] });
+    },
+
+    oblida(id: string) {
+      const posat = estat.posats.find((p) => p.id === id);
+      if (posat) canvia({ oblidats: [id] }, { posats: [posat] });
     },
 
     elimina(id: string) {

@@ -9,7 +9,7 @@ import { Signe } from "@/components/Signe";
 import { Revelacio } from "@/components/Revelacio";
 import { carta } from "@/lib/astres";
 import type { Color } from "@/lib/brillis";
-import { afegeix, useConvidats } from "@/lib/convidats";
+import { afegeix } from "@/lib/convidats";
 import { llegeixLamines } from "@/lib/estoc";
 import { LLISTA } from "@/lib/llista";
 import { deElement } from "@/lib/horoscop";
@@ -51,7 +51,6 @@ const laminesDePressa = () =>
 
 export function Formulari() {
   const router = useRouter();
-  const convidats = useConvidats();
   const [triats, setTriats] = useState<string[]>([]);
   const [propi, setPropi] = useState("");
   const [error, setError] = useState<{ camp: string; text: string } | null>(null);
@@ -234,13 +233,9 @@ export function Formulari() {
         {cercant ? "Mirant què queda…" : "Troba’m el brilli"}
       </button>
 
-      {!!convidats?.length && (
-        <Link className={s.lamina} href="/lamina">
-          {convidats.length === 1
-            ? "Mira l’únic brilli posat"
-            : `Mira els ${convidats.length} brillis posats`}
-        </Link>
-      )}
+      <Link className={s.lamina} href="/lamina">
+        Mira els brillis de tothom
+      </Link>
 
       {revela && (
         <Revelacio

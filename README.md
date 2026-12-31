@@ -22,7 +22,11 @@ Les làmines viuen en un gist públic, `brillis.json`: una lletra per brilli i u
 
 Demanar un brilli no resta res: només compta el que es toca al taulell. Sense connexió, els convidats fan servir l’última làmina llegida, i el taulell guarda els canvis fins que els pot desar.
 
-Al gist només hi ha quantitats: cap nom ni cap data.
+### Els brillis de tothom
+
+Els convidats no poden escriure al gist. El resultat ensenya un QR que obre el taulell amb les seves dades; qui reparteix l’escaneja, toca el brilli que dona i la persona queda apuntada. Hi consta el color que s’endú, encara que no sigui el que li havia tocat. `/lamina` ensenya aquesta llista a tothom.
+
+El gist és públic. Hi van el nom, el color i el lloc de la cara, i el propòsit només si la persona ho marca; mai la data de naixement. Per esborrar-ho tot, historial inclòs, cal eliminar el gist.
 
 ## On és cada cosa
 
@@ -32,6 +36,7 @@ Al gist només hi ha quantitats: cap nom ni cap data.
 - `src/lib/lamina.ts`: la làmina de debò, brilli per brilli.
 - `src/lib/oracle.ts`: la decisió, en funcions pures.
 - `src/lib/estoc.ts`: lectura i escriptura del gist.
+- `src/lib/posats.ts`: a qui s’ha donat cada brilli, i el QR.
 - `src/lib/detecta.ts`: troba la quadrícula i els colors dels brillis en una foto, tot al navegador.
 
 ## Fer-la anar

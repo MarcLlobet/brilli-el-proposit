@@ -1,4 +1,5 @@
 import { BUIT, colorDe, compta, LAMINA_INICIAL, talla, type Estoc, type Lamina } from "./lamina.ts";
+import { llegeixPosat, type Nit, type Posat } from "./posats.ts";
 
 /**
  * Les làmines tal com estan ara, en un gist públic.
@@ -9,7 +10,9 @@ const FITXER = "brillis.json";
 const API = "https://api.github.com";
 const CLAU_ID = "brilli-gist";
 
-type Desat = { lamines?: unknown; lamina?: unknown } & Partial<Record<keyof Estoc, unknown>>;
+type Desat = { lamines?: unknown; lamina?: unknown; posats?: unknown } & Partial<
+  Record<keyof Estoc, unknown>
+>;
 
 /** Quan només se saben les quantitats, es buida la làmina de baix a dalt fins que quadren. */
 function desDeQuantitats(quantitats: Desat): Lamina {
@@ -55,8 +58,20 @@ export function interpreta(text: string): Lamina[] {
   ];
 }
 
+export const interpretaNit = (text: string): Nit => {
+  const { posats } = JSON.parse(text) as Desat;
+  return {
+    lamines: interpreta(text),
+    posats: Array.isArray(posats)
+      ? posats
+          .map((p) => llegeixPosat((p ?? {}) as Partial<Record<keyof Posat, unknown>>))
+          .filter((p) => p !== null)
+      : [],
+  };
+};
+
 /** Les quantitats hi són per llegir-les; les que manen són les làmines. */
-export const escriu = (lamines: Lamina[]) =>
+export const escriu = (lamines: Lamina[], posats: Posat[] = []) =>
   `${JSON.stringify(
     {
       ...compta(lamines),
@@ -65,6 +80,7 @@ export const escriu = (lamines: Lamina[]) =>
         ara: talla(l.ara, l.columnes),
         inicial: talla(l.inicial, l.columnes),
       })),
+      posats,
     },
     null,
     2,
@@ -106,35 +122,37 @@ async function busca(init?: RequestInit): Promise<Gist | undefined> {
 }
 
 const ULTIM = "brilli-lamines";
-let recent: { lamines: Lamina[]; quan: number } | null = null;
+let recent: { nit: Nit; quan: number } | null = null;
 
 /**
  * Lectura dels convidats, sense clau. Si no hi ha connexió val l’últim que va dir el taulell;
  * null només si no se n’ha sabut mai res.
  */
-export async function llegeixLamines(): Promise<Lamina[] | null> {
-  if (recent && Date.now() - recent.quan < 20_000) return recent.lamines;
-  const lamines = await consultaGist();
+export async function llegeixNit(): Promise<Nit | null> {
+  if (recent && Date.now() - recent.quan < 20_000) return recent.nit;
+  const nit = await consultaGist();
   try {
-    if (!lamines) return interpreta(localStorage.getItem(ULTIM) ?? "");
-    localStorage.setItem(ULTIM, escriu(lamines));
+    if (!nit) return interpretaNit(localStorage.getItem(ULTIM) ?? "");
+    localStorage.setItem(ULTIM, escriu(nit.lamines, nit.posats));
   } catch {
-    if (!lamines) return null;
+    if (!nit) return null;
   }
-  recent = { lamines, quan: Date.now() };
-  return lamines;
+  recent = { nit, quan: Date.now() };
+  return nit;
 }
 
-async function consultaGist(): Promise<Lamina[] | null> {
+export const llegeixLamines = async () => (await llegeixNit())?.lamines ?? null;
+
+async function consultaGist(): Promise<Nit | null> {
   try {
     const gist = await busca();
     // L’adreça porta la versió, o sigui que mai no ve d’una còpia antiga.
-    return gist ? interpreta(await text(gist.files[FITXER]!.raw_url)) : null;
+    return gist ? interpretaNit(await text(gist.files[FITXER]!.raw_url)) : null;
   } catch {
     // GitHub limita les consultes anònimes per xarxa: l’adreça directa no té límit, però pot anar uns minuts endarrerida.
     if (!memoria.id) return null;
     try {
-      return interpreta(
+      return interpretaNit(
         await text(`https://gist.githubusercontent.com/${USUARI}/${memoria.id}/raw/${FITXER}`),
       );
     } catch {
@@ -147,16 +165,17 @@ const ambClau = (clau: string): RequestInit => ({
   headers: { Authorization: `Bearer ${clau}`, Accept: "application/vnd.github+json" },
 });
 
-const cos = (lamines: Lamina[]) => ({ [FITXER]: { content: escriu(lamines) } });
+const cos = ({ lamines, posats }: Nit) => ({ [FITXER]: { content: escriu(lamines, posats) } });
 
 /** Lectura de qui reparteix. Si el gist encara no existeix, el crea. */
-export async function obreLamines(clau: string): Promise<{ id: string; lamines: Lamina[] }> {
+export async function obreNit(clau: string): Promise<{ id: string; nit: Nit }> {
   const init = ambClau(clau);
   const id = (await busca(init))?.id;
   if (id) {
     const gist = JSON.parse(await text(`${API}/gists/${id}`, init)) as Gist;
-    return { id, lamines: interpreta(gist.files[FITXER]!.content!) };
+    return { id, nit: interpretaNit(gist.files[FITXER]!.content!) };
   }
+  const nit: Nit = { lamines: [LAMINA_INICIAL], posats: [] };
   const creat = JSON.parse(
     await text(`${API}/gists`, {
       ...init,
@@ -164,17 +183,17 @@ export async function obreLamines(clau: string): Promise<{ id: string; lamines: 
       body: JSON.stringify({
         description: "Brillis que queden per a Cap d’Any",
         public: true,
-        files: cos([LAMINA_INICIAL]),
+        files: cos(nit),
       }),
     }),
   ) as Gist;
   memoria.id = creat.id;
-  return { id: creat.id, lamines: [LAMINA_INICIAL] };
+  return { id: creat.id, nit };
 }
 
-export const desaLamines = (clau: string, id: string, lamines: Lamina[]) =>
+export const desaNit = (clau: string, id: string, nit: Nit) =>
   text(`${API}/gists/${id}`, {
     ...ambClau(clau),
     method: "PATCH",
-    body: JSON.stringify({ files: cos(lamines) }),
+    body: JSON.stringify({ files: cos(nit) }),
   });

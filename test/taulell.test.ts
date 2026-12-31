@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { escriu } from "../src/lib/estoc.ts";
 import { type Lamina } from "../src/lib/lamina.ts";
+import type { Posat } from "../src/lib/posats.ts";
 import { CLAU, creaTaulell } from "../src/lib/taulell.ts";
 import { CLAU_BONA, GitHub } from "./ajuda/github.ts";
 
@@ -70,6 +71,46 @@ describe("més d’una làmina", () => {
     await desat("VVVV");
     taulell.desfes();
     await desat(".BBGGG");
+  });
+});
+
+describe("a qui s’han donat", () => {
+  const ona: Posat = { id: "ona", nom: "Ona", color: "plata", lloc: "nas", costat: "dreta" };
+  const llista = () => github.llegeix().posats.map((p) => `${p.nom} ${p.color}`);
+
+  test("donar un brilli el treu i apunta la persona amb el color que s’endú", async () => {
+    expect(taulell.dona(ona, "p", 0)).toBe(true);
+    await desat(".BBGGG");
+    expect(llista()).toEqual(["Ona blau"]);
+    taulell.desfes();
+    await desat("BBBGGG");
+    expect(llista()).toEqual([]);
+  });
+
+  test("en un forat no hi ha res per donar", () => {
+    taulell.posa("p", [[0, "."]]);
+    expect(taulell.dona(ona, "p", 0)).toBe(false);
+    expect(taulell.estat().posats).toEqual([]);
+  });
+
+  test("escanejar dues vegades la mateixa persona no la repeteix", async () => {
+    taulell.apunta(ona);
+    taulell.dona(ona, "p", 5);
+    await vi.waitFor(() => expect(llista()).toEqual(["Ona verd"]));
+    taulell.desfes();
+    await vi.waitFor(() => expect(llista()).toEqual(["Ona plata"]));
+    taulell.oblida("ona");
+    await vi.waitFor(() => expect(llista()).toEqual([]));
+    taulell.desfes();
+    await vi.waitFor(() => expect(llista()).toEqual(["Ona plata"]));
+  });
+
+  test("canviar la làmina no esborra ningú", async () => {
+    taulell.apunta(ona);
+    taulell.posa("p", [[1, "."]]);
+    taulell.afegeix(2, "VVVV", "p");
+    await desat("VVVV");
+    expect(llista()).toEqual(["Ona plata"]);
   });
 });
 

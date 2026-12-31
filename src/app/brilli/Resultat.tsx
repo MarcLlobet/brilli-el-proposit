@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Brillat } from "@/components/Brillat";
 import { Signe } from "@/components/Signe";
 import { Cara } from "@/components/Cara";
 import { accent } from "@/components/tema";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { canvia, useConvidats } from "@/lib/convidats";
-import { llegeixLamines } from "@/lib/estoc";
 import { AMB_LA_CABRA, deElement, edatALaCara } from "@/lib/horoscop";
-import { compta, type Estoc } from "@/lib/lamina";
+import { compta } from "@/lib/lamina";
+import type { Nit } from "@/lib/posats";
+import { useNit } from "@/lib/useNit";
 import { ANY, consulta, triaColor, type Convidat } from "@/lib/oracle";
+import { Apunta } from "./Apunta";
 import s from "./Resultat.module.css";
 
 export function Resultat() {
   const id = useSearchParams().get("id");
   const convidats = useConvidats();
+  const nit = useNit();
   if (!convidats) return <main style={accent("plata")} />;
 
   const convidat = convidats.find((c) => c.id === id);
@@ -51,9 +53,10 @@ export function Resultat() {
           <Brillat text={`${convidat.nom}, un brilli ${nom} ${v.frase}`} colors={[v.color]} />
         </h1>
         <p className={s.mirall}>
-          Demana’l a en Marc i posa-te’l davant del mirall, al mateix costat on el veus al dibuix.
+          Posa-te’l davant del mirall, al mateix costat on el veus al dibuix.
         </p>
-        <UnAltre convidat={convidat} color={v.color} />
+        <UnAltre convidat={convidat} color={v.color} nit={nit} />
+        <Apunta convidat={convidat} veredicte={v} nit={nit} />
 
         <section>
           <h2>Per què aquí</h2>
@@ -100,7 +103,7 @@ export function Resultat() {
           <Link className="boto" href="/">
             Ara un altre convidat
           </Link>
-          <Link href="/lamina">Mira tots els brillis posats</Link>
+          <Link href="/lamina">Mira els brillis de tothom</Link>
         </div>
       </article>
     </main>
@@ -111,20 +114,10 @@ export function Resultat() {
  * Només surt si el taulell diu que el color s’ha acabat. No es canvia sol:
  * potser l’últim que quedava és el que ja porta a la cara.
  */
-function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
-  const [estoc, setEstoc] = useState<Estoc | null>(null);
-
-  useEffect(() => {
-    const mira = () => {
-      if (document.visibilityState === "visible")
-        void llegeixLamines().then((l) => setEstoc(l === null ? null : compta(l)));
-    };
-    mira();
-    document.addEventListener("visibilitychange", mira);
-    return () => document.removeEventListener("visibilitychange", mira);
-  }, []);
-
-  if (!estoc || estoc[color] > 0) return null;
+function UnAltre({ convidat, color, nit }: { convidat: Convidat; color: Color; nit: Nit | null }) {
+  if (!nit || nit.posats.some((p) => p.id === convidat.id)) return null;
+  const estoc = compta(nit.lamines);
+  if (estoc[color] > 0) return null;
   const nou = triaColor(convidat, estoc);
   if (!nou)
     return <p className={s.acabat}>Ja no en queda cap, ni d’aquest color ni de cap altre.</p>;

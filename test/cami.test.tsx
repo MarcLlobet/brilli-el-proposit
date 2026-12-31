@@ -112,10 +112,10 @@ describe("el convidat", () => {
     expect(titol()).toBe("Aquest brilli no és en aquest mòbil");
   });
 
-  test("troba tots els brillis de la nit a la llista, i els pot treure", async () => {
+  test("troba els que ha demanat a la llista, i els pot treure", async () => {
     const { usuari } = obreWeb();
     await demanaBrilli(usuari, marc);
-    await usuari.click(await screen.findByRole("link", { name: "Mira tots els brillis posats" }));
+    await usuari.click(await screen.findByRole("link", { name: "Mira els brillis de tothom" }));
     expect(screen.getByRole("link", { name: /Marc/ }).textContent).toContain("de plata");
     await usuari.click(screen.getByRole("button", { name: "Treu Marc de la llista" }));
     expect(screen.queryByRole("link", { name: /Marc/ })).toBeNull();
@@ -233,5 +233,40 @@ describe("del taulell als convidats", () => {
     expect(github.gist).not.toContain(CLAU_BONA);
     expect(localStorage.getItem(CLAU)).toBe(CLAU_BONA);
     expect(within(document.body).queryByText(CLAU_BONA)).toBeNull();
+  });
+
+  test("el convidat ensenya el codi, en Marc li dona un brilli, i tothom ho veu", async () => {
+    const convidat = obreWeb();
+    await demanaBrilli(convidat.usuari, marc);
+    await screen.findByRole("img", { name: "Codi QR per a en Marc" });
+    await convidat.usuari.click(screen.getByLabelText("Que s’hi vegi també el meu propòsit"));
+    // Amb la clau desada, el mateix codi surt també com a enllaç.
+    localStorage.setItem(CLAU, CLAU_BONA);
+    await convidat.usuari.click(screen.getByLabelText("Que s’hi vegi també el meu propòsit"));
+    const enllac = screen.getByRole<HTMLAnchorElement>("link", { name: /Soc en Marc/ }).href;
+    expect(enllac).not.toContain("1989");
+    convidat.unmount();
+
+    // El mòbil d’en Marc
+    passaEstona();
+    location.hash = new URL(enllac).hash;
+    const taulell = obreWeb("/taulell");
+    expect(await screen.findByRole("heading", { name: "Marc" })).toBeTruthy();
+    // Li havia tocat plata, però n’hi dona un de daurat: compta el que dona.
+    treu(0, 0);
+    await waitFor(() => expect(github.llegeix().posats).toHaveLength(1));
+    expect(github.llegeix().daurat).toBe(36);
+    expect(github.gist).not.toContain("1989");
+    expect(screen.queryByRole("heading", { name: "Marc" })).toBeNull();
+    expect(location.hash).toBe("");
+    taulell.unmount();
+
+    // El mòbil de qualsevol altre
+    localStorage.clear();
+    oblidaConvidats();
+    passaEstona();
+    obreWeb("/lamina");
+    const llista = screen.getByRole("list", { name: "Brillis de tothom" });
+    await waitFor(() => expect(llista.textContent).toContain("Marcdaurat, a la templa dreta"));
   });
 });

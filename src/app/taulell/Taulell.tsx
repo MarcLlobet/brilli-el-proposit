@@ -2,9 +2,11 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Brillat } from "@/components/Brillat";
+import { accent } from "@/components/tema";
 import { Gemma } from "@/components/Gemma";
 import { BRILLIS, type Color } from "@/lib/brillis";
 import { BUIT, COLORS, compta, LLETRA, total, type Lamina } from "@/lib/lamina";
+import { descriu, posatDeLEnllac, type Posat } from "@/lib/posats";
 import { creaTaulell } from "@/lib/taulell";
 import { Escaner } from "./Escaner";
 import { Full } from "./Full";
@@ -17,7 +19,7 @@ type Eina = "treu" | "torna" | Color;
 
 export function Taulell() {
   const [taulell] = useState(creaTaulell);
-  const { id, lamines, avis, potDesfer } = useSyncExternalStore(
+  const { id, lamines, posats, avis, potDesfer } = useSyncExternalStore(
     taulell.subscriu,
     taulell.estat,
     taulell.estat,
@@ -26,9 +28,31 @@ export function Taulell() {
   /** Quina làmina s’escaneja: «nova», o la que ja hi és i se substitueix */
   const [escaneja, setEscaneja] = useState<string | null>(null);
 
-  useEffect(() => taulell.engega(), [taulell]);
+  /** Ve d’escanejar el QR d’un convidat; s’espera a saber quin brilli se li dona. */
+  const [convidat, setConvidat] = useState<Posat | null>(null);
 
-  const pinta = (l: Lamina, caselles: number[]) =>
+  useEffect(() => {
+    const atura = taulell.engega();
+    const mira = () => {
+      const nou = posatDeLEnllac(location.hash);
+      if (!nou) return;
+      setConvidat(nou);
+      setEina("treu");
+      history.replaceState(null, "", location.pathname);
+    };
+    mira();
+    window.addEventListener("hashchange", mira);
+    return () => {
+      atura();
+      window.removeEventListener("hashchange", mira);
+    };
+  }, [taulell]);
+
+  const pinta = (l: Lamina, caselles: number[]) => {
+    if (convidat && eina === "treu") {
+      if (taulell.dona(convidat, l.id, caselles[0]!)) setConvidat(null);
+      return;
+    }
     taulell.posa(
       l.id,
       caselles.map((i) => {
@@ -36,6 +60,7 @@ export function Taulell() {
         return [i, eina === "torna" ? l.inicial[i]! : LLETRA[eina]];
       }),
     );
+  };
 
   function escanejada(columnes: number, text: string) {
     taulell.afegeix(columnes, text, escaneja);
@@ -89,6 +114,28 @@ export function Taulell() {
         {avis || AJUDA(eina)}
       </p>
 
+      {convidat && (
+        <div className={s.convidat} style={accent(convidat.color)}>
+          <Gemma color={convidat.color} />
+          <div>
+            <h2>{convidat.nom}</h2>
+            <p>Li ha tocat {descriu(convidat)}. Toca a la làmina el brilli que li dones.</p>
+            <button
+              className="enllac"
+              onClick={() => {
+                taulell.apunta(convidat);
+                setConvidat(null);
+              }}
+            >
+              Ja l’he tret, només apunta’l
+            </button>
+            <button className="enllac" onClick={() => setConvidat(null)}>
+              Ara no
+            </button>
+          </div>
+        </div>
+      )}
+
       {lamines.map((l) => (
         <section key={l.id}>
           <Full text={l.ara} columnes={l.columnes} pinta={(caselles) => pinta(l, caselles)} />
@@ -135,6 +182,29 @@ export function Taulell() {
           Obre el gist
         </a>
       </div>
+
+      {posats.length > 0 && (
+        <section className={s.posats}>
+          <h2>Brillis posats: {posats.length}</h2>
+          <ul>
+            {posats.toReversed().map((p) => (
+              <li key={p.id}>
+                <Gemma color={p.color} />
+                <span>
+                  <b>{p.nom}</b> {descriu(p)}
+                </span>
+                <button
+                  className="enllac"
+                  onClick={() => taulell.oblida(p.id)}
+                  aria-label={`Treu ${p.nom} de la llista`}
+                >
+                  Treu
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className={s.eines}>
         <div className={s.modes}>
