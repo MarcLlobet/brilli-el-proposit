@@ -30,3 +30,11 @@
 @media (prefers-reduced-motion: reduce) {
   .brilli, .guspira { animation: none; }
 }
+
+.nimbe circle { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.nimbe .disc { fill: var(--text); stroke: none; }
+.nimbe .meu { fill: var(--camp); }
+.nimbe .altre { fill: var(--text); opacity: 0.8; }
+.nimbe { animation: roda 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transform-box: view-box; }
+@keyframes roda { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nimbe { animation: none; } }

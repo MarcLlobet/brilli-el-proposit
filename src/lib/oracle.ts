@@ -1,43 +1,43 @@
-import type { Color } from "./brillis.ts";
-import { situa, type Costat, type Lloc } from "./llocs.ts";
-import { ANY_PERSONAL, RAO_BLAU, TEMA_LLIURE, TEMES } from "./temes.ts";
+import { carta, ELEMENTS, elementsPerFalta, type Carta, type Element } from "./astres.ts";
+import { BRILLIS, type Color } from "./brillis.ts";
+import { ESTOC_INICIAL, type Estoc } from "./estoc.ts";
+import { AMB_ARTICLE, COLORS_DE, deElement, elementDe, RAO_BLAU } from "./horoscop.ts";
+import { situa, type Lloc } from "./llocs.ts";
+import { TEMA_LLIURE, TEMES } from "./temes.ts";
 
 export const ANY = 2027;
 export const MAX_PROPOSITS = 2;
 
-export interface Convidat {
-  id: string;
-  nom: string;
+export interface Naixement {
   dia: number;
   mes: number;
   any: number;
-  /** El primer decideix el lloc; l’últim, el color. */
+}
+
+export interface Convidat extends Naixement {
+  id: string;
+  nom: string;
+  /** El primer decideix el lloc; l’últim explica el color. */
   proposits: string[];
+  /** Queda fixat quan es demana: si després s’acaba, el brilli ja és seu. */
+  color?: Color;
+  /** Colors que li han tocat però que ja no quedaven */
+  descartats?: Color[];
 }
 
 export interface Veredicte {
   color: Color;
   lloc: Lloc;
-  costat: Costat;
   x: number;
   y: number;
   frase: string;
-  perLloc: { proposit: string; rao: string };
-  perColor: { proposit: string; rao: string };
+  carta: Carta;
+  perLloc: { proposit: string; palau: string; rao: string };
+  perColor: { proposit: string; raons: string[] };
   perCostat: string | null;
-  numero: { valor: number; text: string };
 }
 
 const senseAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-const sumaXifres = (n: number): number =>
-  n < 10 ? n : sumaXifres([...String(n)].reduce((total, xifra) => total + Number(xifra), 0));
-
-/** Valor pitagòric del nom: a=1 … i=9, j=1 … */
-const numeroDelNom = (nom: string) =>
-  [...senseAccents(nom)]
-    .filter((c) => c >= "a" && c <= "z")
-    .reduce((total, c) => total + ((c.charCodeAt(0) - 97) % 9) + 1, 0);
 
 export function polirProposit(text: string) {
   const net = text.trim().replace(/\s+/g, " ").replace(/[.!…]+$/, "").replace(/^(jo )?(vull|quiero) /i, "");
@@ -60,36 +60,83 @@ export function dataValida(dia: number, mes: number, any: number) {
   return any >= 1900 && any < ANY && d.getUTCDate() === dia && d.getUTCMonth() === mes - 1;
 }
 
-const tocaCapDAny = (dia: number, mes: number) => (mes === 12 && dia >= 30) || (mes === 1 && dia <= 2);
+const tocaCapDAny = ({ dia, mes }: Naixement) => (mes === 12 && dia >= 30) || (mes === 1 && dia <= 2);
 
-export function consulta({ nom, dia, mes, proposits }: Omit<Convidat, "id">): Veredicte {
+/** Tots els colors, del que més convé a la persona al que menys. */
+export function colorsPerOrdre(n: Naixement): Color[] {
+  const c = carta(n.dia, n.mes, n.any, ANY);
+  const ordre = elementsPerFalta(c).flatMap((e) => {
+    // Dins de l’element, cada color surt en proporció als que n’hi ha a la làmina.
+    const colors = COLORS_DE[e].filter((color) => color !== "blau");
+    let bola = (n.dia * 37 + n.mes * 101 + n.any * 13) % colors.reduce((t, color) => t + ESTOC_INICIAL[color], 0);
+    const tocat = colors.find((color) => (bola -= ESTOC_INICIAL[color]) < 0)!;
+    return [tocat, ...colors.filter((color) => color !== tocat)];
+  });
+  const primers: Color[] = tocaCapDAny(n) ? ["blau"] : [];
+  // Any propi: quan torna el teu animal, toca anar de vermell.
+  if (c.animal === "cabra") primers.push("vermell", "fucsia");
+  return [...new Set<Color>([...primers, ...ordre, "blau"])];
+}
+
+/** null: no queda cap brilli. Sense estoc (sense connexió) se suposa que n’hi ha de tots. */
+export function triaColor(n: Naixement, estoc: Estoc | null, descartats: Color[] = []): Color | null {
+  return colorsPerOrdre(n).find((c) => !descartats.includes(c) && (!estoc || estoc[c] > 0)) ?? null;
+}
+
+const llista = (parts: string[]) =>
+  parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} i ${parts.at(-1)}`;
+
+function raonsDelColor(n: Naixement, c: Carta, color: Color, proposit: string): string[] {
+  const ideal = elementsPerFalta(c)[0]!;
+  const element: Element = elementDe(color);
+  const ajuda = temaDe(proposit).elements[element];
+
+  if (color === "blau" && tocaCapDAny(n)) return [RAO_BLAU, `El blau és aigua. ${ajuda}`];
+  if (c.animal === "cabra" && element === "foc")
+    return [
+      `El 2027 és any de la Cabra, i tu ets cabra: és el teu any propi. Per passar-lo amb sort cal portar vermell${color === "vermell" ? "" : `, i el ${BRILLIS[color].nom} és el parent més proper que queda`}.`,
+      `A més, el vermell és foc. ${ajuda}`,
+    ];
+
+  const tens = ELEMENTS.filter((e) => c.compte[e] > 0);
+  const diagnosi =
+    c.compte[ideal] === 0
+      ? `Els signes del teu any, el teu mes i el teu dia porten ${llista(tens)}. ${majuscula(deElement(ideal))}, ni gota.`
+      : `Als signes del teu any, el teu mes i el teu dia hi ha tots cinc elements, però ${AMB_ARTICLE[ideal]} va molt just.`;
+  const quin = BRILLIS[color].nom.replace(/^de /, "");
+  const article = color === "plata" ? "La" : "El";
+  if (element === ideal) return [diagnosi, `${article} ${quin} és ${element}, el que et falta. ${ajuda}`];
+  return [
+    diagnosi,
+    `Però de brillis ${deElement(ideal)} ja no en queden, i ${article.toLowerCase()} ${quin}, que és ${element}, també et fa servei. ${ajuda}`,
+  ];
+}
+
+const majuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function consulta(convidat: Omit<Convidat, "id">): Veredicte {
+  const { dia, mes, any, proposits } = convidat;
   const primer = proposits[0] ?? "";
   const ultim = proposits.at(-1) ?? primer;
-  const anyPersonal = sumaXifres(dia + mes + sumaXifres(ANY));
+  const c = carta(dia, mes, any, ANY);
+  const color = convidat.color ?? triaColor(convidat, null)!;
 
-  const { llocs } = temaDe(primer);
-  const { colors } = temaDe(ultim);
-  const [lloc, raoLloc] = llocs[numeroDelNom(nom) % llocs.length]!;
-  const [colorTema, raoTema] = colors[anyPersonal % colors.length]!;
-  const [color, raoColor]: [Color, string] = tocaCapDAny(dia, mes) ? ["blau", RAO_BLAU] : [colorTema, raoTema];
-
-  const costat: Costat = dia % 2 === 0 ? "esquerra" : "dreta";
-  const { x, y, frase, teCostat } = situa(lloc, costat);
+  const { lloc, palau, raoLloc } = temaDe(primer);
+  const { x, y, frase, teCostat } = situa(lloc, c.yang ? "esquerra" : "dreta");
 
   return {
     color,
     lloc,
-    costat,
     x,
     y,
     frase,
-    perLloc: { proposit: primer, rao: raoLloc },
-    perColor: { proposit: ultim, rao: raoColor },
+    carta: c,
+    perLloc: { proposit: primer, palau, rao: raoLloc },
+    perColor: { proposit: ultim, raons: raonsDelColor(convidat, c, color, ultim) },
     perCostat: !teCostat
       ? null
-      : costat === "esquerra"
-        ? `Vas néixer un dia ${dia}, parell: et toca el costat esquerre, el del cor.`
-        : `Vas néixer un dia ${dia}, senar: et toca el costat dret, el de passar a l’acció.`,
-    numero: { valor: anyPersonal, text: ANY_PERSONAL[anyPersonal]! },
+      : c.yang
+        ? "Vas néixer en un any yang, i el yang és el costat esquerre."
+        : "Vas néixer en un any yin, i el yin és el costat dret.",
   };
 }

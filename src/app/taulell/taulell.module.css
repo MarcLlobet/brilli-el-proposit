@@ -1,0 +1,18 @@
+.taulell { padding: clamp(24px, 5vw, 64px) var(--marge) 56px; }
+.taulell h1 { font-size: clamp(3rem, 13vw, 7rem); line-height: 0.95; }
+.avis { margin-top: 0.9rem; min-height: 3em; }
+.entrada { max-width: 34rem; display: grid; gap: 1.3rem; justify-items: start; }
+.entrada label { width: 100%; font-weight: 500; }
+.entrada input {
+  display: block; width: 100%; margin-top: 0.3rem; padding: 0.6rem 0.7rem;
+  background: var(--paper); border: 2px solid currentColor; border-radius: 0;
+}
+.colors { list-style: none; padding: 0; margin: 0.6rem 0 1.6rem; max-width: 40rem; }
+.colors li { display: flex; align-items: center; gap: 0.6rem; border-top: 1px solid rgb(27 36 48 / 0.35); }
+.colors li[data-buit] .dona { opacity: 0.5; text-decoration: line-through; }
+.dona, .torna { border: 0; background: none; padding: 0.55rem 0; touch-action: manipulation; }
+.dona { flex: 1; display: flex; align-items: center; gap: 0.9rem; font-size: 1.25rem; text-align: left; }
+.dona svg { width: 46px; height: 46px; transition: scale 0.12s; }
+.dona:active svg { scale: 0.8; }
+.dona b { margin-left: auto; font: 400 2rem/1 var(--titular); font-variant-numeric: tabular-nums; }
+.torna { width: 56px; min-height: 48px; }

@@ -1,5 +1,5 @@
 .resultat { overflow: hidden; }
-.cara { width: min(86vw, 46dvh); margin: 0 auto; padding-top: 18px; }
+.cara { width: min(96vw, 52dvh); margin: 0 auto; padding-top: 18px; }
 .text { padding: 0 var(--marge) 56px; }
 .titol {
   position: relative;
@@ -16,6 +16,8 @@
 .text h2 { font-size: 1.75rem; line-height: 1.15; }
 .text section p { margin-top: 0.4rem; font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; }
 .text strong { font-weight: 700; }
+.animal { display: flex; align-items: center; gap: 0.8rem; }
+.signe { flex: none; width: 64px; height: 64px; padding: 8px; background: var(--text); color: var(--camp); }
 .accions { margin-top: 2.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; }
 
 .perdut { padding: 18vh var(--marge); }

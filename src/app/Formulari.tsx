@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Gemma } from "@/components/Gemma";
+import { Signe } from "@/components/Signe";
 import { Revelacio } from "@/components/Revelacio";
+import { carta } from "@/lib/astres";
 import type { Color } from "@/lib/brillis";
 import { afegeix, useConvidats } from "@/lib/convidats";
-import { ANY, consulta, dataValida, MAX_PROPOSITS, polirProposit } from "@/lib/oracle";
+import { llegeixEstoc } from "@/lib/estoc";
+import { deElement } from "@/lib/horoscop";
+import { ANY, dataValida, MAX_PROPOSITS, polirProposit, triaColor, type Naixement } from "@/lib/oracle";
 import { TEMES } from "@/lib/temes";
 import s from "./Formulari.module.css";
 
@@ -17,6 +21,16 @@ const MESOS = [
 ];
 const COLORS_LLISTA: Color[] = ["llima", "turquesa", "daurat", "verd", "plata", "rosa"];
 
+const llegeixData = (dades: FormData): Naixement => ({
+  dia: Number(dades.get("dia")),
+  mes: Number(dades.get("mes")),
+  any: Number(dades.get("any")),
+});
+
+/** L’estoc no pot fer esperar ningú: si triga, tirem sense. */
+const estocDePressa = () =>
+  Promise.race([llegeixEstoc(), new Promise<null>((r) => setTimeout(r, 3500, null))]);
+
 export function Formulari() {
   const router = useRouter();
   const convidats = useConvidats();
@@ -24,6 +38,8 @@ export function Formulari() {
   const [propi, setPropi] = useState("");
   const [error, setError] = useState<{ camp: string; text: string } | null>(null);
   const [revela, setRevela] = useState<{ id: string; color: Color } | null>(null);
+  const [naixement, setNaixement] = useState<Naixement | null>(null);
+  const [cercant, setCercant] = useState(false);
   const form = useRef<HTMLFormElement>(null);
 
   const escrit = polirProposit(propi);
@@ -38,29 +54,41 @@ export function Formulari() {
     form.current?.querySelector<HTMLElement>(`[name="${camp}"]`)?.focus();
   }
 
-  function envia(e: FormEvent<HTMLFormElement>) {
+  function canvia(e: FormEvent<HTMLFormElement>) {
+    setError(null);
+    const n = llegeixData(new FormData(e.currentTarget));
+    setNaixement(dataValida(n.dia, n.mes, n.any) ? n : null);
+  }
+
+  async function envia(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (cercant) return;
     const dades = new FormData(e.currentTarget);
     const nom = String(dades.get("nom")).trim();
-    const [dia, mes, any] = ["dia", "mes", "any"].map((c) => Number(dades.get(c))) as [number, number, number];
+    const n = llegeixData(dades);
 
     if (!nom) return falla("nom", "Escriu el teu nom.");
-    if (!dataValida(dia, mes, any)) return falla("dia", "Aquesta data no existeix. Repassa el dia, el mes i l’any (amb quatre xifres).");
+    if (!dataValida(n.dia, n.mes, n.any)) return falla("dia", "Aquesta data no existeix. Repassa el dia, el mes i l’any (amb quatre xifres).");
     if (total === 0) return falla("proposit", "Tria un propòsit de la llista o escriu-ne un.");
 
     setError(null);
-    const convidat = afegeix({ nom, dia, mes, any, proposits: escrit ? [...triats, escrit] : triats });
+    setCercant(true);
+    const color = triaColor(n, await estocDePressa());
+    setCercant(false);
+    if (!color) return setError({ camp: "envia", text: "S’han acabat els brillis: no en queda cap de cap color." });
+
+    const convidat = afegeix({ nom, ...n, proposits: escrit ? [...triats, escrit] : triats, color });
     const desti = `/brilli?id=${convidat.id}`;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return router.push(desti);
     router.prefetch(desti);
-    setRevela({ id: convidat.id, color: consulta(convidat).color });
+    setRevela({ id: convidat.id, color });
   }
 
   const avis = (...camps: string[]) =>
     error && camps.includes(error.camp) ? <p className={s.error} role="alert">{error.text}</p> : null;
 
   return (
-    <form ref={form} className={s.form} onSubmit={envia} onChange={() => setError(null)} noValidate>
+    <form ref={form} className={s.form} onSubmit={envia} onChange={canvia} noValidate>
       <div className={s.frase}>
         <p>
           <label>
@@ -81,11 +109,12 @@ export function Formulari() {
           </span>
         </p>
         {avis("dia")}
+        <Lectura naixement={naixement} />
       </div>
 
       <fieldset className={s.proposits}>
         <legend>El {ANY} vull…</legend>
-        <p className={s.ajuda}>Tria’n un o dos. El primer decideix el lloc; el segon, el color.</p>
+        <p className={s.ajuda}>Tria’n un o dos. El primer decideix a quin lloc de la cara va.</p>
         <ul>
           {TEMES.map(({ proposit }, i) => {
             const posat = triats.includes(proposit);
@@ -117,7 +146,8 @@ export function Formulari() {
         {avis("proposit")}
       </fieldset>
 
-      <button className={`boto ${s.envia}`}>Troba’m el brilli</button>
+      {avis("envia")}
+      <button className={`boto ${s.envia}`}>{cercant ? "Mirant què queda…" : "Troba’m el brilli"}</button>
 
       {!!convidats?.length && (
         <Link className={s.lamina} href="/lamina">
@@ -127,5 +157,18 @@ export function Formulari() {
 
       {revela && <Revelacio color={revela.color} alFinal={() => router.push(`/brilli?id=${revela.id}`)} />}
     </form>
+  );
+}
+
+function Lectura({ naixement: n }: { naixement: Naixement | null }) {
+  if (!n) return <output className={s.lectura} />;
+  const c = carta(n.dia, n.mes, n.any, ANY);
+  return (
+    <output className={s.lectura} key={`${c.animal}${c.element}`}>
+      <Signe className={s.signe} de={c.animal} />
+      <span>
+        Ets {c.animal} {deElement(c.element)}. En anys xinesos, el {ANY} en fas {c.edat}.
+      </span>
+    </output>
   );
 }

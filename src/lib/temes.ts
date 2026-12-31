@@ -1,214 +1,200 @@
-import type { Color } from "./brillis.ts";
+import type { Element } from "./astres.ts";
 import type { Lloc } from "./llocs.ts";
-
-type Raons<T extends string> = [T, string][];
 
 export interface Tema {
   /** Propòsit tal com surt al formulari; completa «El 2027 vull…» */
   proposit: string;
   /** Arrels que el delaten quan algú se l’escriu a mà (català i castellà, sense accents) */
   pistes: RegExp;
-  llocs: Raons<Lloc>;
-  colors: Raons<Color>;
+  /** Zona de la cara que li correspon a la fisiognomia xinesa */
+  lloc: Lloc;
+  palau: string;
+  raoLloc: string;
+  /** Com hi ajuda cada element, quan és el que falta */
+  elements: Record<Element, string>;
 }
 
 export const TEMES: Tema[] = [
   {
     proposit: "fer més esport",
     pistes: /\b(?:esport|deport|gimn|gym|corr|marat|escala|nedar|nadar|ioga|yoga|bici|entren|moure|mover|(?:pes|sa|cos)\b|peso|salut|salud|futbol|padel|ball|bail)/,
-    llocs: [
-      ["templa", "A la templa s’hi nota el pols. Quan et toquis el brilli, el cor et recordarà que té ganes de feina."],
-      ["pomul", "És la part de la cara que s’encén quan corres. Avui la portes encesa d’entrada; el 2027, te l’hauràs de guanyar."],
-      ["front", "És d’on baixa la primera gota de suor. El brilli li guarda el lloc fins que hi arribi la de veritat."],
-    ],
-    colors: [
-      ["vermell", "És el color de la sang quan circula de pressa. Et vol amb pulsacions, no amb excuses."],
-      ["verd", "És el semàfor que et faltava: ja pots arrencar, i no cal esperar dilluns."],
-      ["turquesa", "És aigua: la de la piscina, la de la dutxa de després i la que t’has de beure."],
-    ],
+    lloc: "pomul",
+    palau: "Els pòmuls són les muntanyes de la cara",
+    raoLloc: "Qui llegia rostres hi mirava la força d’una persona. El brilli marca el cim, i pujar-hi ja és cosa de les teves cames.",
+    elements: {
+      fusta: "Fa créixer múscul com fa créixer branques: a poc a poc i sense saltar-se cap setmana.",
+      foc: "És l’escalf abans d’arrencar. Sense foc, l’esport es queda a la bossa.",
+      terra: "És el terra que et torna la força a cada gambada.",
+      metall: "És la disciplina: l’hora marcada que no es negocia.",
+      aigua: "És la suor, i també el que et fa continuar quan el cos ja no vol.",
+    },
   },
   {
     proposit: "anar amb més calma",
     pistes: /\b(?:calma|tranquil|estres|estress|dormi|descans|relax|medit|pausa|poc a poc|paciencia|ansie|respira|parar|silenci)/,
-    llocs: [
-      ["entrecelles", "És el que se t’arruga quan vas de bòlit. Si notes que el brilli es mou, afluixa."],
-      ["nas", "La calma entra pel nas. Cada cop que el vegis brillar de reüll, una respiració ben llarga."],
-      ["barbeta", "Els nervis s’agafen a la mandíbula. El brilli hi fa de pes: deixa-la caure, separa les dents."],
-    ],
-    colors: [
-      ["turquesa", "És el mar un dia sense vent. Emporta-te’l a la cara i no caldrà esperar l’estiu."],
-      ["lila", "És l’última llum del vespre, la que surt quan ja no toca fer res més."],
-      ["plata", "És la lluna, que fa la volta sencera cada mes i mai no se l’ha vist córrer."],
-    ],
+    lloc: "arrel",
+    palau: "L’arrel del nas és el palau de la salut",
+    raoLloc: "És on es pessiga la gent quan ja no pot més. Avui, en lloc de dos dits, hi va un brilli.",
+    elements: {
+      fusta: "Un arbre no té pressa i sempre acaba arribant a dalt.",
+      foc: "És el foc de l’espelma, no el de l’incendi. Te’n faltava del que escalfa sense cremar.",
+      terra: "És pes a la planta dels peus, just quan el cap et marxa.",
+      metall: "Talla tot el que no toca avui. La calma és el que queda.",
+      aigua: "Es fa plana tota sola quan ningú no la remena.",
+    },
   },
   {
     proposit: "enamorar-me",
     pistes: /\b(?:enamor|amor|parella|pareja|novi|nuvi|lligar|ligar|cita|casar-me|casarme|estimar|querer|tinder|peto\b|beso|sexe|follar)/,
-    llocs: [
-      ["piga", "Una piga vora els llavis fa que la gent es fixi en els llavis. La resta ja és cosa teva."],
-      ["cuaUll", "Les mirades que compten es fan de reüll, i ara la teva deixa rastre."],
-      ["pomul", "És on se’t noten els colors quan algú t’agrada. Així ja no cal que ho dissimulis."],
-    ],
-    colors: [
-      ["fucsia", "És un vermell que ha perdut la vergonya. Per enamorar-se, primer t’han de veure."],
-      ["vermell", "Fa segles que és el color de dir-ho sense dir-ho. No calia inventar res."],
-      ["rosa", "És el color de les galtes quan arriba el missatge que esperaves."],
-    ],
+    lloc: "cuaUll",
+    palau: "La cua de l’ull és el palau del matrimoni",
+    raoLloc: "S’hi llegien els amors que han de venir. Si hi brilla alguna cosa, és que en ve un.",
+    elements: {
+      fusta: "L’amor també és una planta: cal regar-la i, sobretot, sortir a plantar-la.",
+      foc: "Et faltava la guspira. Ara la portes a la cara i només cal algú que s’hi acosti.",
+      terra: "Enamorar-se és caure, i la terra és qui et recull.",
+      metall: "Et treu la por de sobre d’un tall. Digues-li hola.",
+      aigua: "Deixa’t portar una mica. No es pot nedar sense mullar-se.",
+    },
   },
   {
     proposit: "canviar de feina",
     pistes: /\b(?:feina|trabaj|treball|curro|sou\b|sueldo|ascens|negoci|empresa|client|jefe|projecte|proyecto|carrera|emprend|empren|autonom)/,
-    llocs: [
-      ["front", "És el primer que entra per la porta en una entrevista. Plantar cara comença aquí."],
-      ["cella", "Una cella alçada a temps negocia millor que tres paràgrafs. Ara la teva té reforç."],
-      ["entrecelles", "Quan se’t posa una cosa entre cella i cella, no hi ha qui te la tregui. Doncs que hi sigui aquesta."],
-    ],
-    colors: [
-      ["daurat", "És el color de valer el que vals. Recorda’l quan et preguntin quant vols cobrar."],
-      ["verd", "És el llum que diu que ja pots sortir. Portes massa estona amb el motor en marxa."],
-      ["fucsia", "No hi ha cap currículum que passi desapercebut amb un punt fúcsia a la cara."],
-    ],
+    lloc: "front",
+    palau: "El mig del front és el palau de la carrera",
+    raoLloc: "Com més clar i lluminós, més amunt s’arriba. El teu ja no pot ser més lluminós.",
+    elements: {
+      fusta: "És la branca nova. No surt fins que deixes d’aferrar-te a la vella.",
+      foc: "És el que es nota quan parles d’una feina que sí que vols.",
+      terra: "Fa que puguis saltar: ningú no agafa impuls des del fang.",
+      metall: "És el coratge de tallar. La carta de renúncia també és una eina.",
+      aigua: "Troba la sortida encara que li tanquin el pas.",
+    },
   },
   {
     proposit: "estalviar",
     pistes: /\b(?:estalvi|ahorr|diner|euro|gastar|hipoteca|pis\b|piso|casa\b|deute|deuda|rica?\b|invert|comprar)/,
-    llocs: [
-      ["cuaUll", "Perquè recordis que tot allò que t’encapritxa costa un ull de la cara."],
-      ["nas", "Per fer calés cal tenir nas. El teu, a partir d’avui, també té una pedra preciosa."],
-      ["entrecelles", "És on s’arruga la cara quan et mires el preu dues vegades. Aquesta segona vegada és la que estalvia."],
-    ],
-    colors: [
-      ["daurat", "És la primera moneda de la guardiola. No la gastis abans de les campanades."],
-      ["plata", "És calderilla, i d’això es tracta: els estalvis comencen amb monedes que no fan soroll."],
-      ["verd", "És el color dels bitllets de cent i de les plantes que ningú no toca: creixen soles."],
-    ],
+    lloc: "nas",
+    palau: "El nas és el palau de la riquesa",
+    raoLloc: "Les aletes són les portes de la caixa, i per això s’escapen els diners. El brilli hi fa de pany.",
+    elements: {
+      fusta: "Els diners tranquils creixen com els boscos: sense que ningú els miri.",
+      foc: "Encén el llum abans de pagar. Molts tiquets, amb llum, no es firmen.",
+      terra: "És la guardiola: guarda el que hi enterres i no pregunta.",
+      metall: "És la moneda mateixa. Se’n va amb qui no en porta.",
+      aigua: "A la Xina l’aigua són diners. Et falta aixeta, i també et falta tap.",
+    },
   },
   {
     proposit: "viatjar més",
     pistes: /\b(?:viatj|viaj|xina|china|japo|mon\b|mundo|vacanc|vacacion|avio|avion|volar|platja|playa|muntany|montan|interrail|conduir)/,
-    llocs: [
-      ["cuaUll", "És on surten les arrugues de mirar lluny amb el sol de cara. Les teves van de camí."],
-      ["nas", "Els millors viatges es fan seguint el nas. El teu ja porta un far a la punta."],
-      ["templa", "És on descansen les ulleres de sol. El brilli els guarda el lloc fins al primer vol."],
-    ],
-    colors: [
-      ["turquesa", "És l’aigua de la foto que tens desada i encara no has fet tu."],
-      ["llima", "És el tall de fruita a la vora del got, en un bar on no entens la carta."],
-      ["plata", "És l’ala de l’avió des de la finestreta, just quan surt dels núvols."],
-    ],
+    lloc: "templa",
+    palau: "Les temples són el palau dels viatges",
+    raoLloc: "S’hi miraven els camins llargs i les cases lluny de casa. El teu mapa comença aquí.",
+    elements: {
+      fusta: "Fa que les arrels no et lliguin: també hi ha llavors que viatgen.",
+      foc: "És el sol de l’altre hemisferi, que ara mateix escalfa algú que no ets tu.",
+      terra: "És el camí. Se’n fa trepitjant-ne.",
+      metall: "És l’ala, el rail i l’àncora quan es lleva.",
+      aigua: "És el mar que hi ha entre tu i el lloc on vols anar.",
+    },
   },
   {
     proposit: "aprendre coses noves",
     pistes: /\b(?:apren|estudi|llegi|leer|idioma|angles|ingles|frances|alemany|catala|xines|chino|italia|japones|curs|llibre|libro|examen|oposici|universi|master|carnet|saber|cuinar|cocinar|programar)/,
-    llocs: [
-      ["front", "Just a darrere hi tens la part del cervell que es concentra. Avui li hem posat el llum de porteria."],
-      ["cella", "És la que s’aixeca quan preguntes alguna cosa. El 2027 l’has de fer treballar molt."],
-      ["templa", "És on et toques quan tens la paraula a la punta de la llengua. Ara hi trobaràs un botó."],
-    ],
-    colors: [
-      ["llima", "És el subratllador. Marca el que importa: tu, avui, i la pàgina u."],
-      ["lila", "És el color de la tinta que t’embruta els dits quan prens apunts de debò."],
-      ["daurat", "És l’estrelleta que et posaven a la llibreta. Encara fa la mateixa il·lusió."],
-    ],
+    lloc: "dalt",
+    palau: "Dalt del front hi ha el palau dels pares",
+    raoLloc: "És el lloc de tots els qui t’han ensenyat alguna cosa. El brilli guarda cadira per al següent.",
+    elements: {
+      fusta: "És el paper, el llapis i el brot verd: tot el que cal per començar.",
+      foc: "Il·lumina. Aprendre és encendre un llum en una habitació que ja tenies.",
+      terra: "Fa que el que aprens s’hi quedi, en lloc de marxar amb el vent.",
+      metall: "Esmola. Una hora cada dia deixa més fil que un cap de setmana sencer.",
+      aigua: "És la saviesa dels vells xinesos: omple qualsevol forma que li donis.",
+    },
   },
   {
     proposit: "crear més",
     pistes: /\b(?:crea|escri|pint|dibuix|dibuj|music|cancon|cancion|canta|guitarra|piano|arte?\b|foto|peli|curt|film|teatre|disseny|disen|novel|poesi|fer un|cosir|ceramic)/,
-    llocs: [
-      ["entrecelles", "Totes les coses que s’han acabat fent, algú les tenia entre cella i cella."],
-      ["templa", "És on et poses el dit quan busques una idea. Avui, quan l’hi posis, ja n’hi haurà una."],
-      ["cuaUll", "Les idees bones no venen de cara: es veuen de reüll. Aquesta ja l’has caçada."],
-    ],
-    colors: [
-      ["fucsia", "El fúcsia no surt a l’arc de sant Martí: se l’inventa el cervell. Fes tu el mateix."],
-      ["lila", "És el que passa quan dos colors que no tenien res a veure es posen a parlar."],
-      ["llima", "És àcid i desperta. Més val una cosa estranya acabada que una de perfecta al calaix."],
-    ],
+    lloc: "llagrima",
+    palau: "Sota l’ull hi ha el palau dels fills",
+    raoLloc: "Allà hi miraven tot el que una persona portaria al món. Les teves obres també compten.",
+    elements: {
+      fusta: "És la llavor. Fins i tot les idees estranyes necessiten un test.",
+      foc: "És la mania que no et deixa dormir. Et convé una mica d’insomni bo.",
+      terra: "És el fang de les mans: les idees no existeixen fins que embruten.",
+      metall: "Et dona el tall. Acabar una obra és saber què en treus.",
+      aigua: "És d’on surten les imatges. No la forcis: obre l’aixeta cada dia.",
+    },
   },
   {
     proposit: "veure més els amics",
     pistes: /\b(?:amic|amig|famili|fill|hij|pare|mare|padre|madre|avi|abuel|germa|herman|gent\b|quedar|trucar|llamar|social|veure mes)/,
-    llocs: [
-      ["clotet", "És on neix el riure, i el riure bo és el que es fa en colla."],
-      ["pomul", "És on es fan els dos petons d’arribada. Avui qui te’ls faci s’emportarà una mica de brillantor."],
-      ["llagrima", "És el camí que fan les llàgrimes de riure. En vols més, d’aquestes."],
-    ],
-    colors: [
-      ["daurat", "És el color del cava quan algú proposa un brindis massa llarg i ningú no el talla."],
-      ["rosa", "És el color de les galtes a les fotos de grup, passades les dues."],
-      ["turquesa", "És el color dels estius compartits. Convoca el primer sopar abans de Reis."],
-    ],
+    lloc: "cella",
+    palau: "Les celles són el palau dels germans",
+    raoLloc: "I els amics són els germans que es trien. El brilli els fa lloc a taula.",
+    elements: {
+      fusta: "Els amics fan ombra, però de la bona. Rega’ls amb trucades.",
+      foc: "És la llar on s’ajunta tothom. Algú l’ha d’encendre: et toca.",
+      terra: "És la taula parada. Tu posa-la, que ells ja vindran.",
+      metall: "És la data tancada. «A veure si quedem» no és cap metall.",
+      aigua: "Porta la gent d’una banda a l’altra. Deixa’t arrossegar a plans que no són teus.",
+    },
   },
   {
     proposit: "deixar un mal hàbit",
     pistes: /\b(?:(?:deixar|dejar)(?! (?:la feina|el curro|el traba))|fumar|tabac|beure|beber|alcohol|mobil|movil|pantall|instagram|tiktok|vici|habit|ungles|unas|sucre|azucar|procrast|menys|menos|no tornar)/,
-    llocs: [
-      ["piga", "La majoria de mals hàbits entren per la boca. Aquest brilli s’està a la porta i no deixa passar."],
-      ["barbeta", "Per aguantar cal la barbeta alta. Si l’abaixes, el brilli deixa de lluir."],
-      ["entrecelles", "Deixar-ho és posar-s’ho entre cella i cella. La resta és repetir-ho cada matí."],
-    ],
-    colors: [
-      ["vermell", "És el color de parar. Mira’t al mirall abans de fer-ho i ja t’ho haurà dit."],
-      ["verd", "És el color del que rebrota. Allà on arrenques una cosa, hi creix la següent."],
-      ["plata", "És el color d’un mirall acabat de netejar. Comences sense cap marca."],
-    ],
+    lloc: "piga",
+    palau: "La boca és la porta d’entrades i sortides",
+    raoLloc: "El rostre hi tenia un funcionari que vigilava què passava. El brilli n’és la placa.",
+    elements: {
+      fusta: "Allà on treus una mala herba, cal plantar-hi una altra cosa.",
+      foc: "Crema el que sobra. Avui és nit de fogueres petites.",
+      terra: "Aguanta. El mal hàbit fa soroll deu minuts i després passa.",
+      metall: "És el tall net. No serveix de res anar tallant una mica cada dia.",
+      aigua: "Se l’emporta. No t’hi baralles: el mires passar.",
+    },
   },
   {
     proposit: "dir que no",
     pistes: /\b(?:(?:dir|decir) que no|limit|dir el que|valent|por\b|miedo|segur|autoestim|confian|(?:parlar|hablar)(?! (?:be |millor |mejor )?(?:angl|ingl|xin|chin|catal|franc|alem|ital|jap))|vergony|verguen|defens)/,
-    llocs: [
-      ["piga", "És a un dit de la boca, just per on ha de sortir el no. El brilli li va obrint camí."],
-      ["barbeta", "Alça-la una mica i ja has dit la meitat del que volies dir."],
-      ["cella", "Hi ha nos que es diuen només amb la cella. El teu ara se sentirà des de l’altra punta de la sala."],
-    ],
-    colors: [
-      ["vermell", "És el color dels senyals de stop, i ningú no els demana explicacions."],
-      ["lila", "És un color que fa anys que surt al carrer a dir que no és no."],
-      ["fucsia", "És impossible fer veure que no l’has vist. Amb el teu no, passarà el mateix."],
-    ],
+    lloc: "barbeta",
+    palau: "La barbeta és la muntanya del nord",
+    raoLloc: "És la que no es mou quan bufa el vent. A partir d’avui, a tu tampoc no et mouran.",
+    elements: {
+      fusta: "Dona-li al teu no un bon tronc: que es pugui vinclar i no es trenqui.",
+      foc: "Dona escalfor a la veu, perquè el no surti sencer i a la primera.",
+      terra: "És la línia a terra. Fins aquí, i de bon rotllo.",
+      metall: "És el fil: un no curt fa menys mal que un sí llarg.",
+      aigua: "No discuteix amb la pedra: l’envolta i continua fent la seva.",
+    },
   },
   {
     proposit: "passar-m’ho millor",
     pistes: /\b(?:passar-m|passar-ho|pasarl|pasarme|riure|reir|festa|fiesta|divert|gaudi|disfrut|feli[cz]|(?:viure|vivir) la vida|alegr|sortir|salir)/,
-    llocs: [
-      ["clotet", "És on s’enfonsa la galta quan rius. Si el brilli es mou, vas pel bon camí."],
-      ["llagrima", "Que sigui l’única llàgrima de l’any, i que sigui de brillantor."],
-      ["pomul", "És on toca primer la llum quan balles. Busca el focus i fes-hi una volta."],
-    ],
-    colors: [
-      ["fucsia", "És el color que ningú no tria per quedar-se a casa."],
-      ["daurat", "És una bombolla de cava que ha decidit no pujar."],
-      ["llima", "És el color més escandalós de la làmina. T’estava esperant."],
-    ],
+    lloc: "clotet",
+    palau: "Als racons de la boca s’hi guarda la sort",
+    raoLloc: "Si miren amunt, la recullen; si miren avall, vessa. El brilli estira cap amunt.",
+    elements: {
+      fusta: "Et torna verd. Algú massa madur ja no puja a les taules a ballar.",
+      foc: "És la festa. No en tenies, i això s’arregla aquesta mateixa nit.",
+      terra: "Fa que gaudeixis del que ja tens al plat, sense mirar el del costat.",
+      metall: "És el dring de dues copes. Compta quantes en falten.",
+      aigua: "Fa que les hores llisquin. Si mires el rellotge, no val.",
+    },
   },
 ];
 
 /** Per als propòsits escrits a mà que no s’assemblen a cap dels altres. */
 export const TEMA_LLIURE: Omit<Tema, "proposit" | "pistes"> = {
-  llocs: [
-    ["entrecelles", "Un propòsit que només és teu es porta entre cella i cella, que és on costa més que te’l treguin."],
-    ["front", "Al mig del front no te’l pots veure, però tothom te’n preguntarà. Cada cop que ho expliquis, serà una mica més de veritat."],
-    ["pomul", "És el punt de la cara que agafa més llum. Allò que vols fer es mereix aquest lloc."],
-  ],
-  colors: [
-    ["plata", "La plata agafa el color de tot el que té a prop. Per a un propòsit que no és com els altres, és l’única que s’hi adapta."],
-    ["lila", "No és ni fred ni calent, i no demana permís. Com el que t’has proposat."],
-    ["turquesa", "És el color d’un cel sense res programat. Hi cap exactament el que tu vulguis."],
-  ],
-};
-
-export const RAO_BLAU =
-  "De blau fosc n’hi ha quatre comptats a tota la làmina. Els guardem per a qui fa anys tocant a Cap d’Any, com tu, que sempre has hagut de compartir la festa.";
-
-/** Any personal de la numerologia: dia + mes + 2027, reduït a una xifra. */
-export const ANY_PERSONAL: Record<number, string> = {
-  1: "És el número de començar. El que engeguis aquest any durarà.",
-  2: "És el número de fer-ho amb algú. Explica-li el propòsit a una persona d’aquesta festa.",
-  3: "És el número de dir les coses. Com més en parlis, més et creurà la gent.",
-  4: "És el número dels fonaments. Una mica cada setmana et portarà més lluny que un gener heroic.",
-  5: "És el número del moviment. Si el pla canvia pel camí, no l’has perdut.",
-  6: "És el número de cuidar. Compta-t’hi a tu, també.",
-  7: "És el número de mirar endins. Fes-ho sense públic i sortirà millor.",
-  8: "És el número de recollir. Molt del que et cal ja ho tens sembrat.",
-  9: "És el número de tancar. Per fer lloc al propòsit, abans hauràs de deixar anar alguna cosa.",
+  lloc: "entrecelles",
+  palau: "Entre les celles hi ha el palau del destí",
+  raoLloc: "És el primer lloc que miraven els endevins, i on guardaven els desitjos que no s’assemblen a cap altre.",
+  elements: {
+    fusta: "Fa créixer coses que encara no tenen nom, i la teva n’és una.",
+    foc: "Encén el que els altres encara no veuen. A tu ja et fa llum.",
+    terra: "Posa terra sota una idea que encara volava.",
+    metall: "Retalla el desig fins que li queda una forma clara.",
+    aigua: "No té camí marcat, com el teu propòsit. El va fent mentre baixa.",
+  },
 };

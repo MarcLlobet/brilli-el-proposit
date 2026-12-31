@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Brillat } from "@/components/Brillat";
+import { Signe } from "@/components/Signe";
 import { Cara } from "@/components/Cara";
 import { cartell } from "@/components/tema";
-import { BRILLIS } from "@/lib/brillis";
-import { useConvidats } from "@/lib/convidats";
-import { ANY, consulta } from "@/lib/oracle";
+import { BRILLIS, type Color } from "@/lib/brillis";
+import { canvia, useConvidats } from "@/lib/convidats";
+import { llegeixEstoc } from "@/lib/estoc";
+import { AMB_LA_CABRA, deElement, edatALaCara } from "@/lib/horoscop";
+import { ANY, consulta, triaColor, type Convidat } from "@/lib/oracle";
 import s from "./Resultat.module.css";
 
 export function Resultat() {
@@ -27,9 +31,10 @@ export function Resultat() {
 
   const v = consulta(convidat);
   const { nom, punt } = BRILLIS[v.color];
+  const { animal, element, edat } = v.carta;
 
   return (
-    <main className={s.resultat} style={cartell(v.color)}>
+    <main key={v.color} className={s.resultat} style={cartell(v.color)}>
       <div className={s.cara}>
         <Cara veredicte={v} />
       </div>
@@ -37,28 +42,37 @@ export function Resultat() {
         <h1 className={s.titol}>
           <Brillat text={`${convidat.nom}, un brilli ${nom} ${v.frase}`} colors={[punt]} />
         </h1>
-        <p className={s.mirall}>El dibuix és com un mirall: posa-te’l al mateix costat on el veus.</p>
+        <p className={s.mirall}>
+          Demana’l a en Marc i posa-te’l davant del mirall, al mateix costat on el veus al dibuix.
+        </p>
+        <UnAltre convidat={convidat} color={v.color} />
 
         <section>
           <h2>Per què aquí</h2>
-          <p>Vols <strong>{v.perLloc.proposit}</strong>. {v.perLloc.rao}</p>
+          <p>
+            Vols <strong>{v.perLloc.proposit}</strong>. {v.perLloc.palau}. {v.perLloc.rao}
+          </p>
           {v.perCostat && <p>{v.perCostat}</p>}
         </section>
         <section>
           <h2>Per què {nom}</h2>
-          <p>
-            {v.perColor.proposit !== v.perLloc.proposit && <>També vols <strong>{v.perColor.proposit}</strong>. </>}
-            {v.perColor.rao}
-          </p>
+          {v.perColor.raons.map((rao) => <p key={rao}>{rao}</p>)}
+          {v.perColor.proposit !== v.perLloc.proposit && (
+            <p>Això va per l’altre propòsit: <strong>{v.perColor.proposit}</strong>.</p>
+          )}
         </section>
         <section>
-          <h2>El teu número del {ANY} és el {v.numero.valor}</h2>
-          <p>Surt de sumar el dia i el mes que vas néixer amb l’any que comença. {v.numero.text}</p>
+          <h2 className={s.animal}>
+            <Signe de={animal} className={s.signe} />
+            <span>Ets {animal} {deElement(element)}</span>
+          </h2>
+          <p>{AMB_LA_CABRA[animal]}</p>
+          <p>En anys xinesos, el {ANY} en fas {edat}, i als {edat} la sort es busca en un lloc concret: {edatALaCara(edat)}.</p>
         </section>
         <section>
           <h2>Perquè es compleixi</h2>
           <p>
-            Enganxa’t el brilli i digues en veu alta, davant d’algú: «El {ANY} vull {convidat.proposits.join(" i ")}.»
+            Abans de l’última campanada, toca’t el brilli i digues en veu alta: «El {ANY} vull {convidat.proposits.join(" i ")}.»
           </p>
         </section>
 
@@ -68,5 +82,26 @@ export function Resultat() {
         </div>
       </article>
     </main>
+  );
+}
+
+/** Quan el color s’ha acabat entre que l’han demanat i que l’han anat a buscar. */
+function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
+  const [estat, setEstat] = useState<"" | "buscant" | "cap">("");
+
+  async function busca() {
+    setEstat("buscant");
+    const descartats = [...(convidat.descartats ?? []), color];
+    const nou = triaColor(convidat, await llegeixEstoc(), descartats);
+    if (!nou) return setEstat("cap");
+    canvia(convidat.id, { color: nou, descartats });
+    scrollTo(0, 0);
+  }
+
+  if (estat === "cap") return <p role="alert">No queda cap brilli de cap altre color.</p>;
+  return (
+    <button className="enllac" onClick={busca} disabled={estat === "buscant"}>
+      {estat ? "Mirant què queda…" : "Ja no en queda? Busca-me’n un altre"}
+    </button>
   );
 }

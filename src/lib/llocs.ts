@@ -1,6 +1,6 @@
 export type Lloc =
   | "front" | "entrecelles" | "cella" | "templa" | "cuaUll" | "pomul"
-  | "llagrima" | "nas" | "piga" | "clotet" | "barbeta";
+  | "llagrima" | "nas" | "piga" | "clotet" | "barbeta" | "dalt" | "arrel";
 
 export type Costat = "esquerra" | "dreta";
 
@@ -13,9 +13,11 @@ interface PuntDeCara {
 }
 
 export const LLOCS: Record<Lloc, PuntDeCara> = {
-  front: { x: 200, y: 142, frase: "al mig del front" },
+  front: { x: 200, y: 150, frase: "al mig del front" },
   entrecelles: { x: 200, y: 212, frase: "entre les celles" },
   cella: { x: 92, y: 180, frase: { esquerra: "sobre la punta de la cella esquerra", dreta: "sobre la punta de la cella dreta" } },
+  dalt: { x: 200, y: 98, frase: "a dalt de tot del front, tocant als cabells" },
+  arrel: { x: 200, y: 252, frase: "a l’arrel del nas, entre els ulls" },
   templa: { x: 70, y: 212, frase: { esquerra: "a la templa esquerra", dreta: "a la templa dreta" } },
   cuaUll: { x: 80, y: 258, frase: { esquerra: "a la cua de l’ull esquerre", dreta: "a la cua de l’ull dret" } },
   pomul: { x: 100, y: 310, frase: { esquerra: "al pòmul esquerre", dreta: "al pòmul dret" } },

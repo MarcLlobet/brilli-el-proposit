@@ -54,3 +54,6 @@ export function afegeix(dades: Omit<Convidat, "id">): Convidat {
 }
 
 export const treu = (id: string) => desa(llegeix().filter((c) => c.id !== id));
+
+export const canvia = (id: string, canvis: Partial<Convidat>) =>
+  desa(llegeix().map((c) => (c.id === id ? { ...c, ...canvis } : c)));

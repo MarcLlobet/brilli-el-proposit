@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BRILLIS, LAMINA, type Color } from "@/lib/brillis";
+import { BRILLIS, type Color } from "@/lib/brillis";
 import { FACETES, ompleFaceta, TAULA } from "@/lib/gemma";
+import { LAMINA } from "@/lib/lamina";
 import s from "./Revelacio.module.css";
 
 const DURADA = 2100;
@@ -66,7 +67,7 @@ export function Revelacio({ color, alFinal }: { color: Color; alFinal: () => voi
         x: (col + 0.5) * pas,
         y: (fila + 0.5) * pas,
         meu: col === triat.col && fila === triat.fila,
-        img: segells.get(LAMINA[Math.floor(Math.random() * LAMINA.length)]!)!,
+        img: segells.get(LAMINA[fila % LAMINA.length]![col]!)!,
         surt: 250 + Math.random() * 850,
         gir: (Math.random() - 0.5) * 5,
         cau: h * (0.5 + Math.random() * 0.6),

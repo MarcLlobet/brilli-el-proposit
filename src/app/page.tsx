@@ -12,7 +12,7 @@ export default function Inici() {
           <span className={s.petit}><Brillat text="el propòsit" colors={["daurat"]} /></span>
         </h1>
         <p className={s.entrada}>
-          Omple la frase i sabràs on t’has de posar el brilli, de quin color, i què hi té a veure amb el que vols fer aquest any.
+          Comença l’any de la Cabra. Digue’ns quan vas néixer i què vols fer, i sabràs quin brilli et falta i a quin racó de la cara porta sort.
         </p>
       </header>
       <Formulari />

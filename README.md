@@ -6,22 +6,30 @@ Tot passa al navegador: no hi ha servidor, i els noms i les dates només es dese
 
 ## Com es decideix
 
-| Què | D'on surt |
+| Què | D’on surt |
 | --- | --- |
-| Lloc de la cara | Del primer propòsit. Entre els tres llocs del tema, tria el número del nom. |
-| Color | Del segon propòsit (o del primer, si només n'hi ha un). Entre els tres colors, tria l'any personal. |
-| Costat | Dia de naixement parell, esquerra; senar, dreta. |
-| Blau fosc | Només per a qui fa anys entre el 30 de desembre i el 2 de gener: a la làmina n'hi ha molt pocs. |
+| Lloc de la cara | Del primer propòsit, segons els dotze palaus de la fisiognomia xinesa: el nas és la riquesa, les temples els viatges… |
+| Color | De l’element que més falta als signes de l’any, el mes i el dia de naixement. L’explicació el lliga amb l’últim propòsit. |
+| Costat | Any yang, esquerra; any yin, dreta. |
+| Vermell | Per a les cabres, perquè el 2027 és el seu any i porta sort. |
+| Blau fosc | Només n’hi ha dos: per a qui fa anys entre el 30 de desembre i el 2 de gener. |
 
-Les mateixes dades donen sempre el mateix brilli. Els propòsits escrits a mà es classifiquen per paraules clau, en català i en castellà.
+Si un color s’ha acabat, en toca el següent que convé. Les mateixes dades i el mateix estoc donen sempre el mateix brilli.
+
+## L’estoc
+
+El nombre de brillis que queden viu en un gist públic, `brillis.json`. Els convidats només el llegeixen. Qui reparteix obre `/taulell`, hi posa una clau de GitHub que només pot escriure gists i resta cada brilli que dona. La clau es desa en aquell navegador i no és enlloc del codi. Si el gist no existeix, el taulell el crea. Si no hi ha connexió, la web suposa que queden brillis de tots els colors.
+
+Al gist només hi ha quantitats: cap nom ni cap data.
 
 ## On és cada cosa
 
-- `src/lib/temes.ts`: propòsits i textos. És el fitxer que cal tocar per canviar el que diu la web.
-- `src/lib/brillis.ts`: colors de la làmina i cartell de cada color.
-- `src/lib/llocs.ts`: punts de la cara.
+- `src/lib/temes.ts`: propòsits, palaus i textos. És el fitxer que cal tocar per canviar el que diu la web.
+- `src/lib/astres.ts`: animal, elements i calendari xinès.
+- `src/lib/horoscop.ts`: colors de cada element i sort de cada animal el 2027.
+- `src/lib/lamina.ts`: la làmina de debò, brilli per brilli.
 - `src/lib/oracle.ts`: la decisió, en funcions pures.
-- `src/components/Brillat.tsx`: titulars amb un brilli a cada punt de la «i».
+- `src/lib/estoc.ts`: lectura i escriptura del gist.
 
 ## Fer-la anar
 

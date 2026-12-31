@@ -1,3 +1,5 @@
+import { ANIMALS, type Animal } from "@/lib/astres";
+import { HANZI } from "@/lib/hanzi";
 import type { Veredicte } from "@/lib/oracle";
 import { Gemma } from "./Gemma";
 import s from "./Cara.module.css";
@@ -15,9 +17,32 @@ const Meitat = () => (
   </>
 );
 
+const RADI = 236;
+
+/** La roda dels dotze animals, girada perquè el de la persona quedi a dalt, com un nimbe. */
+function Nimbe({ animal }: { animal: Animal }) {
+  const primer = ANIMALS.indexOf(animal);
+  return (
+    <g className={s.nimbe} transform="translate(200 212)">
+      <circle r={RADI - 34} />
+      <circle r={RADI + 34} />
+      {ANIMALS.map((_, i) => {
+        const a = ANIMALS[(primer + i) % 12]!;
+        return (
+          <g key={a} transform={`rotate(${i * 30}) translate(0 ${-RADI})`}>
+            {i === 0 && <circle className={s.disc} r="33" />}
+            <path className={i === 0 ? s.meu : s.altre} transform={i === 0 ? "translate(-24 -24) scale(.48)" : "translate(-19 -19) scale(.38)"} d={HANZI[a]} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export function Cara({ veredicte: v }: { veredicte: Veredicte }) {
   return (
-    <svg className={s.cara} viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label={`Dibuix d’una cara amb el brilli ${v.frase}`}>
+    <svg className={s.cara} viewBox="-74 -62 548 582" preserveAspectRatio="xMidYMax meet" role="img" aria-label={`Dibuix d’una cara amb el brilli ${v.frase}, dins la roda dels animals xinesos`}>
+      <Nimbe animal={v.carta.animal} />
       <g className={s.tinta}>
         {/* Cabells */}
         <path d="M200 4 C84 4 20 84 22 206 C23 262 34 300 52 322 L348 322 C366 300 377 262 378 206 C380 84 316 4 200 4Z" />
