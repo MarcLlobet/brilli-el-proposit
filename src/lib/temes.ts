@@ -17,12 +17,15 @@ export interface Tema {
 export const TEMES: Tema[] = [
   {
     proposit: "fer més esport",
-    pistes: /\b(?:esport|deport|gimn|gym|corr|marat|escala|nedar|nadar|ioga|yoga|bici|entren|moure|mover|(?:pes|sa|cos)\b|peso|salut|salud|futbol|padel|ball|bail)/,
+    pistes:
+      /\b(?:esport|deport|gimn|gym|corr|marat|escala|nedar|nadar|ioga|yoga|bici|entren|moure|mover|(?:pes|sa|cos)\b|peso|salut|salud|futbol|padel|ball|bail)/,
     lloc: "pomul",
     palau: "Els pòmuls són les muntanyes de la cara",
-    raoLloc: "Qui llegia rostres hi mirava la força d’una persona. El brilli marca el cim, i pujar-hi ja és cosa de les teves cames.",
+    raoLloc:
+      "Qui llegia rostres hi mirava la força d’una persona. El brilli marca el cim, i pujar-hi ja és cosa de les teves cames.",
     elements: {
-      fusta: "Fa créixer múscul com fa créixer branques: a poc a poc i sense saltar-se cap setmana.",
+      fusta:
+        "Fa créixer múscul com fa créixer branques: a poc a poc i sense saltar-se cap setmana.",
       foc: "És l’escalf abans d’arrencar. Sense foc, l’esport es queda a la bossa.",
       terra: "És el terra que et torna la força a cada gambada.",
       metall: "És la disciplina: l’hora marcada que no es negocia.",
@@ -31,10 +34,12 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "anar amb més calma",
-    pistes: /\b(?:calma|tranquil|estres|estress|dormi|descans|relax|medit|pausa|poc a poc|paciencia|ansie|respira|parar|silenci)/,
+    pistes:
+      /\b(?:calma|tranquil|estres|estress|dormi|descans|relax|medit|pausa|poc a poc|paciencia|ansie|respira|parar|silenci)/,
     lloc: "arrel",
     palau: "L’arrel del nas és el palau de la salut",
-    raoLloc: "És on es pessiga la gent quan ja no pot més. Avui, en lloc de dos dits, hi va un brilli.",
+    raoLloc:
+      "És on es pessiga la gent quan ja no pot més. Avui, en lloc de dos dits, hi va un brilli.",
     elements: {
       fusta: "Un arbre no té pressa i sempre acaba arribant a dalt.",
       foc: "És el foc de l’espelma, no el de l’incendi. Te’n faltava del que escalfa sense cremar.",
@@ -45,7 +50,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "enamorar-me",
-    pistes: /\b(?:enamor|amor|parella|pareja|novi|nuvi|lligar|ligar|cita|casar-me|casarme|estimar|querer|tinder|peto\b|beso|sexe|follar)/,
+    pistes:
+      /\b(?:enamor|amor|parella|pareja|novi|nuvi|lligar|ligar|cita|casar-me|casarme|estimar|querer|tinder|peto\b|beso|sexe|follar)/,
     lloc: "cuaUll",
     palau: "La cua de l’ull és el palau del matrimoni",
     raoLloc: "S’hi llegien els amors que han de venir. Si hi brilla alguna cosa, és que en ve un.",
@@ -59,7 +65,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "canviar de feina",
-    pistes: /\b(?:feina|trabaj|treball|curro|sou\b|sueldo|ascens|negoci|empresa|client|jefe|projecte|proyecto|carrera|emprend|empren|autonom)/,
+    pistes:
+      /\b(?:feina|trabaj|treball|curro|sou\b|sueldo|ascens|negoci|empresa|client|jefe|projecte|proyecto|carrera|emprend|empren|autonom)/,
     lloc: "front",
     palau: "El mig del front és el palau de la carrera",
     raoLloc: "Com més clar i lluminós, més amunt s’arriba. El teu ja no pot ser més lluminós.",
@@ -73,10 +80,12 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "estalviar",
-    pistes: /\b(?:estalvi|ahorr|diner|euro|gastar|hipoteca|pis\b|piso|casa\b|deute|deuda|rica?\b|invert|comprar)/,
+    pistes:
+      /\b(?:estalvi|ahorr|diner|euro|gastar|hipoteca|pis\b|piso|casa\b|deute|deuda|rica?\b|invert|comprar)/,
     lloc: "nas",
     palau: "El nas és el palau de la riquesa",
-    raoLloc: "Les aletes són les portes de la caixa, i per això s’escapen els diners. El brilli hi fa de pany.",
+    raoLloc:
+      "Les aletes són les portes de la caixa, i per això s’escapen els diners. El brilli hi fa de pany.",
     elements: {
       fusta: "Els diners tranquils creixen com els boscos: sense que ningú els miri.",
       foc: "Encén el llum abans de pagar. Molts tiquets, amb llum, no es firmen.",
@@ -87,7 +96,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "viatjar més",
-    pistes: /\b(?:viatj|viaj|xina|china|japo|mon\b|mundo|vacanc|vacacion|avio|avion|volar|platja|playa|muntany|montan|interrail|conduir)/,
+    pistes:
+      /\b(?:viatj|viaj|xina|china|japo|mon\b|mundo|vacanc|vacacion|avio|avion|volar|platja|playa|muntany|montan|interrail|conduir)/,
     lloc: "templa",
     palau: "Les temples són el palau dels viatges",
     raoLloc: "S’hi miraven els camins llargs i les cases lluny de casa. El teu mapa comença aquí.",
@@ -101,10 +111,12 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "aprendre coses noves",
-    pistes: /\b(?:apren|estudi|llegi|leer|idioma|angles|ingles|frances|alemany|catala|xines|chino|italia|japones|curs|llibre|libro|examen|oposici|universi|master|carnet|saber|cuinar|cocinar|programar)/,
+    pistes:
+      /\b(?:apren|estudi|llegi|leer|idioma|angles|ingles|frances|alemany|catala|xines|chino|italia|japones|curs|llibre|libro|examen|oposici|universi|master|carnet|saber|cuinar|cocinar|programar)/,
     lloc: "dalt",
     palau: "Dalt del front hi ha el palau dels pares",
-    raoLloc: "És el lloc de tots els qui t’han ensenyat alguna cosa. El brilli guarda cadira per al següent.",
+    raoLloc:
+      "És el lloc de tots els qui t’han ensenyat alguna cosa. El brilli guarda cadira per al següent.",
     elements: {
       fusta: "És el paper, el llapis i el brot verd: tot el que cal per començar.",
       foc: "Il·lumina. Aprendre és encendre un llum en una habitació que ja tenies.",
@@ -115,10 +127,12 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "crear més",
-    pistes: /\b(?:crea|escri|pint|dibuix|dibuj|music|cancon|cancion|canta|guitarra|piano|arte?\b|foto|peli|curt|film|teatre|disseny|disen|novel|poesi|fer un|cosir|ceramic)/,
+    pistes:
+      /\b(?:crea|escri|pint|dibuix|dibuj|music|cancon|cancion|canta|guitarra|piano|arte?\b|foto|peli|curt|film|teatre|disseny|disen|novel|poesi|fer un|cosir|ceramic)/,
     lloc: "llagrima",
     palau: "Sota l’ull hi ha el palau dels fills",
-    raoLloc: "Allà hi miraven tot el que una persona portaria al món. Les teves obres també compten.",
+    raoLloc:
+      "Allà hi miraven tot el que una persona portaria al món. Les teves obres també compten.",
     elements: {
       fusta: "És la llavor. Fins i tot les idees estranyes necessiten un test.",
       foc: "És la mania que no et deixa dormir. Et convé una mica d’insomni bo.",
@@ -129,7 +143,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "veure més els amics",
-    pistes: /\b(?:amic|amig|famili|fill|hij|pare|mare|padre|madre|avi|abuel|germa|herman|gent\b|quedar|trucar|llamar|social|veure mes)/,
+    pistes:
+      /\b(?:amic|amig|famili|fill|hij|pare|mare|padre|madre|avi|abuel|germa|herman|gent\b|quedar|trucar|llamar|social|veure mes)/,
     lloc: "cella",
     palau: "Les celles són el palau dels germans",
     raoLloc: "I els amics són els germans que es trien. El brilli els fa lloc a taula.",
@@ -143,7 +158,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "deixar un mal hàbit",
-    pistes: /\b(?:(?:deixar|dejar)(?! (?:la feina|el curro|el traba))|fumar|tabac|beure|beber|alcohol|mobil|movil|pantall|instagram|tiktok|vici|habit|ungles|unas|sucre|azucar|procrast|menys|menos|no tornar)/,
+    pistes:
+      /\b(?:(?:deixar|dejar)(?! (?:la feina|el curro|el traba))|fumar|tabac|beure|beber|alcohol|mobil|movil|pantall|instagram|tiktok|vici|habit|ungles|unas|sucre|azucar|procrast|menys|menos|no tornar)/,
     lloc: "piga",
     palau: "La boca és la porta d’entrades i sortides",
     raoLloc: "El rostre hi tenia un funcionari que vigilava què passava. El brilli n’és la placa.",
@@ -157,7 +173,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "dir que no",
-    pistes: /\b(?:(?:dir|decir) que no|limit|dir el que|valent|por\b|miedo|segur|autoestim|confian|(?:parlar|hablar)(?! (?:be |millor |mejor )?(?:angl|ingl|xin|chin|catal|franc|alem|ital|jap))|vergony|verguen|defens)/,
+    pistes:
+      /\b(?:(?:dir|decir) que no|limit|dir el que|valent|por\b|miedo|segur|autoestim|confian|(?:parlar|hablar)(?! (?:be |millor |mejor )?(?:angl|ingl|xin|chin|catal|franc|alem|ital|jap))|vergony|verguen|defens)/,
     lloc: "barbeta",
     palau: "La barbeta és la muntanya del nord",
     raoLloc: "És la que no es mou quan bufa el vent. A partir d’avui, a tu tampoc no et mouran.",
@@ -171,7 +188,8 @@ export const TEMES: Tema[] = [
   },
   {
     proposit: "passar-m’ho millor",
-    pistes: /\b(?:passar-m|passar-ho|pasarl|pasarme|riure|reir|festa|fiesta|divert|gaudi|disfrut|feli[cz]|(?:viure|vivir) la vida|alegr|sortir|salir)/,
+    pistes:
+      /\b(?:passar-m|passar-ho|pasarl|pasarme|riure|reir|festa|fiesta|divert|gaudi|disfrut|feli[cz]|(?:viure|vivir) la vida|alegr|sortir|salir)/,
     lloc: "clotet",
     palau: "Als racons de la boca s’hi guarda la sort",
     raoLloc: "Si miren amunt, la recullen; si miren avall, vessa. El brilli estira cap amunt.",
@@ -189,7 +207,8 @@ export const TEMES: Tema[] = [
 export const TEMA_LLIURE: Omit<Tema, "proposit" | "pistes"> = {
   lloc: "entrecelles",
   palau: "Entre les celles hi ha el palau del destí",
-  raoLloc: "És el primer lloc que miraven els endevins, i on guardaven els desitjos que no s’assemblen a cap altre.",
+  raoLloc:
+    "És el primer lloc que miraven els endevins, i on guardaven els desitjos que no s’assemblen a cap altre.",
   elements: {
     fusta: "Fa créixer coses que encara no tenen nom, i la teva n’és una.",
     foc: "Encén el que els altres encara no veuen. A tu ja et fa llum.",

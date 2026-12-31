@@ -26,14 +26,30 @@ function segell(color: Color, mida: number) {
   g.fill();
   FACETES.forEach((f) => poligon(f.punts, ompleFaceta(f.llum)));
   poligon(TAULA, "rgba(255,255,255,.28)");
-  poligon([[-17, -13], [-2, -22], [6, -19], [-15, -3]], "rgba(255,255,255,.95)");
+  poligon(
+    [
+      [-17, -13],
+      [-2, -22],
+      [6, -19],
+      [-15, -3],
+    ],
+    "rgba(255,255,255,.95)",
+  );
   return c;
 }
 
 const limita = (n: number) => Math.min(1, Math.max(0, n));
 
 /** Les làmines tal com estan ara: els brillis es desenganxen fins que només queda el teu. */
-export function Revelacio({ color, lamines, alFinal }: { color: Color; lamines: Lamina[]; alFinal: () => void }) {
+export function Revelacio({
+  color,
+  lamines,
+  alFinal,
+}: {
+  color: Color;
+  lamines: Lamina[];
+  alFinal: () => void;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const final = useRef(alFinal);
   useEffect(() => {
@@ -95,7 +111,13 @@ export function Revelacio({ color, lamines, alFinal }: { color: Color; lamines: 
       const k = limita((t - 1150) / 650);
       const e = 1 - (1 - k) ** 3;
       const m = mida + (Math.min(w, h) * 0.6 - mida) * e;
-      g.drawImage(gran, meu.x + (w / 2 - meu.x) * e - m / 2, meu.y + (h / 2 - meu.y) * e - m / 2, m, m);
+      g.drawImage(
+        gran,
+        meu.x + (w / 2 - meu.x) * e - m / 2,
+        meu.y + (h / 2 - meu.y) * e - m / 2,
+        m,
+        m,
+      );
 
       if (t < DURADA) marc = requestAnimationFrame(pinta);
       else final.current();

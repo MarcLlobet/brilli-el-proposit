@@ -10,7 +10,10 @@ const Meitat = () => (
     <path d="M74 206 C92 176 134 172 172 194 C174 200 172 206 168 208 C136 194 102 192 74 206Z" />
     <path d="M84 250 C104 220 146 220 166 254 C146 236 108 234 84 250Z" />
     <path d="M84 250 C80 246 76 240 74 234 C82 240 90 243 96 243Z" />
-    <path className={s.iris} d="M108 238 C114 233 137 233 143 239 C145 254 136 263 126 263 C115 263 106 253 108 238Z" />
+    <path
+      className={s.iris}
+      d="M108 238 C114 233 137 233 143 239 C145 254 136 263 126 263 C115 263 106 253 108 238Z"
+    />
     <circle cx="126" cy="247" r="7.5" />
     <circle className={s.llum} cx="131" cy="242" r="3" />
     <path d="M94 254 C110 271 142 272 160 257 C142 266 112 266 94 254Z" />
@@ -31,7 +34,13 @@ function Nimbe({ animal }: { animal: Animal }) {
         return (
           <g key={a} transform={`rotate(${i * 30}) translate(0 ${-RADI})`}>
             {i === 0 && <circle className={s.disc} r="33" />}
-            <path className={i === 0 ? s.meu : s.altre} transform={i === 0 ? "translate(-24 -24) scale(.48)" : "translate(-19 -19) scale(.38)"} d={HANZI[a]} />
+            <path
+              className={i === 0 ? s.meu : s.altre}
+              transform={
+                i === 0 ? "translate(-24 -24) scale(.48)" : "translate(-19 -19) scale(.38)"
+              }
+              d={HANZI[a]}
+            />
           </g>
         );
       })}
@@ -41,7 +50,13 @@ function Nimbe({ animal }: { animal: Animal }) {
 
 export function Cara({ veredicte: v }: { veredicte: Veredicte }) {
   return (
-    <svg className={s.cara} viewBox="-74 -62 548 582" preserveAspectRatio="xMidYMax meet" role="img" aria-label={`Dibuix d’una cara amb el brilli ${v.frase}, dins la roda dels animals xinesos`}>
+    <svg
+      className={s.cara}
+      viewBox="-74 -62 548 582"
+      preserveAspectRatio="xMidYMax meet"
+      role="img"
+      aria-label={`Dibuix d’una cara amb el brilli ${v.frase}, dins la roda dels animals xinesos`}
+    >
       <Nimbe animal={v.carta.animal} />
       <g className={s.tinta}>
         {/* Cabells */}
@@ -53,7 +68,10 @@ export function Cara({ veredicte: v }: { veredicte: Veredicte }) {
         <path d="M148 420 L148 520 L252 520 L252 420Z" />
         <path d="M44 214 C44 130 104 98 190 58 C214 104 300 118 356 214 C360 300 338 384 288 438 C254 474 232 484 200 484 C168 484 146 474 112 438 C62 384 40 300 44 214Z" />
       </g>
-      <path className={s.ombra} d="M148 463 C166 479 180 484 200 484 C220 484 234 479 252 463 L252 482 C236 500 220 505 200 505 C180 505 164 500 148 482Z" />
+      <path
+        className={s.ombra}
+        d="M148 463 C166 479 180 484 200 484 C220 484 234 479 252 463 L252 482 C236 500 220 505 200 505 C180 505 164 500 148 482Z"
+      />
       <g className={s.tinta}>
         <Meitat />
         <g transform="translate(400) scale(-1 1)">
@@ -70,7 +88,10 @@ export function Cara({ veredicte: v }: { veredicte: Veredicte }) {
       </g>
       <g transform={`translate(${v.x} ${v.y})`}>
         <g className={s.brilli}>
-          <path className={s.guspira} d="M0-46 L2.2-2.2 L46 0 L2.2 2.2 L0 46 L-2.2 2.2 L-46 0 L-2.2-2.2Z" />
+          <path
+            className={s.guspira}
+            d="M0-46 L2.2-2.2 L46 0 L2.2 2.2 L0 46 L-2.2 2.2 L-46 0 L-2.2-2.2Z"
+          />
           <svg x="-16" y="-16" width="32" height="32" overflow="visible">
             <Gemma color={v.color} />
           </svg>

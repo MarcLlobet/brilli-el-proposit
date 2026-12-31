@@ -1,6 +1,15 @@
-.lamina { padding: clamp(28px, 6vw, 80px) var(--marge) 56px; }
-.lamina h1 { font-size: clamp(3.2rem, 15vw, 9rem); line-height: 0.92; max-width: 7em; }
-.buit { margin-top: 1.5rem; font-size: 1.25rem; }
+.lamina {
+  padding: clamp(28px, 6vw, 80px) var(--marge) 56px;
+}
+.lamina h1 {
+  font-size: clamp(3.2rem, 15vw, 9rem);
+  line-height: 0.92;
+  max-width: 7em;
+}
+.buit {
+  margin-top: 1.5rem;
+  font-size: 1.25rem;
+}
 .lamina ul {
   list-style: none;
   padding: 0;
@@ -9,8 +18,30 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
   gap: 1.4rem 3rem;
 }
-.lamina li { display: flex; align-items: center; gap: 1rem; }
-.lamina li a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 1rem; text-decoration: none; line-height: 1.35; }
-.lamina li svg { flex: none; width: 56px; height: 56px; }
-.lamina b { display: block; font: 400 1.9rem/1.1 var(--titular); overflow-wrap: anywhere; }
-.nota { margin-top: 1.4rem; }
+.lamina li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.lamina li a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.lamina li svg {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.lamina b {
+  display: block;
+  font: 400 1.9rem/1.1 var(--titular);
+  overflow-wrap: anywhere;
+}
+.nota {
+  margin-top: 1.4rem;
+}

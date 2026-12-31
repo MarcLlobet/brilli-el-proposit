@@ -24,9 +24,16 @@ export function Resultat() {
   if (!convidat)
     return (
       <main className={s.perdut} style={cartell("plata")}>
-        <h1><Brillat text="Aquest brilli no és en aquest mòbil" colors={["fucsia", "turquesa", "verd"]} /></h1>
+        <h1>
+          <Brillat
+            text="Aquest brilli no és en aquest mòbil"
+            colors={["fucsia", "turquesa", "verd"]}
+          />
+        </h1>
         <p>Cada brilli es desa només al dispositiu on s’ha demanat.</p>
-        <Link className="boto" href="/">Demana’n un</Link>
+        <Link className="boto" href="/">
+          Demana’n un
+        </Link>
       </main>
     );
 
@@ -57,28 +64,40 @@ export function Resultat() {
         </section>
         <section>
           <h2>Per què {nom}</h2>
-          {v.perColor.raons.map((rao) => <p key={rao}>{rao}</p>)}
+          {v.perColor.raons.map((rao) => (
+            <p key={rao}>{rao}</p>
+          ))}
           {v.perColor.proposit !== v.perLloc.proposit && (
-            <p>Això va per l’altre propòsit: <strong>{v.perColor.proposit}</strong>.</p>
+            <p>
+              Això va per l’altre propòsit: <strong>{v.perColor.proposit}</strong>.
+            </p>
           )}
         </section>
         <section>
           <h2 className={s.animal}>
             <Signe de={animal} className={s.signe} />
-            <span>Ets {animal} {deElement(element)}</span>
+            <span>
+              Ets {animal} {deElement(element)}
+            </span>
           </h2>
           <p>{AMB_LA_CABRA[animal]}</p>
-          <p>En anys xinesos, el {ANY} en fas {edat}, i als {edat} la sort es busca en un lloc concret: {edatALaCara(edat)}.</p>
+          <p>
+            En anys xinesos, el {ANY} en fas {edat}, i als {edat} la sort es busca en un lloc
+            concret: {edatALaCara(edat)}.
+          </p>
         </section>
         <section>
           <h2>Perquè es compleixi</h2>
           <p>
-            Abans de l’última campanada, toca’t el brilli i digues en veu alta: «El {ANY} vull {convidat.proposits.join(" i ")}.»
+            Abans de l’última campanada, toca’t el brilli i digues en veu alta: «El {ANY} vull{" "}
+            {convidat.proposits.join(" i ")}.»
           </p>
         </section>
 
         <div className={s.accions}>
-          <Link className="boto" href="/">Ara un altre convidat</Link>
+          <Link className="boto" href="/">
+            Ara un altre convidat
+          </Link>
           <Link href="/lamina">Mira tots els brillis posats</Link>
         </div>
       </article>
@@ -95,7 +114,8 @@ function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
 
   useEffect(() => {
     const mira = () => {
-      if (document.visibilityState === "visible") void llegeixLamines().then((l) => setEstoc(l === null ? null : compta(l)));
+      if (document.visibilityState === "visible")
+        void llegeixLamines().then((l) => setEstoc(l === null ? null : compta(l)));
     };
     mira();
     document.addEventListener("visibilitychange", mira);
@@ -104,7 +124,8 @@ function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
 
   if (!estoc || estoc[color] > 0) return null;
   const nou = triaColor(convidat, estoc);
-  if (!nou) return <p className={s.acabat}>Ja no en queda cap, ni d’aquest color ni de cap altre.</p>;
+  if (!nou)
+    return <p className={s.acabat}>Ja no en queda cap, ni d’aquest color ni de cap altre.</p>;
 
   function canviaColor(a: Color) {
     canvia(convidat.id, { color: a });
@@ -113,7 +134,10 @@ function UnAltre({ convidat, color }: { convidat: Convidat; color: Color }) {
   return (
     <p className={s.acabat}>
       Aquest color s’ha acabat. Si encara no el portes,{" "}
-      <button className="enllac" onClick={() => canviaColor(nou)}>demana’n un {BRILLIS[nou].nom}</button>.
+      <button className="enllac" onClick={() => canviaColor(nou)}>
+        demana’n un {BRILLIS[nou].nom}
+      </button>
+      .
     </p>
   );
 }

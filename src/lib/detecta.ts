@@ -57,22 +57,34 @@ function homografia(parells: { q: Punt; p: Punt }[]): Projeccio | null {
     }
   };
   for (const { q, p } of parells) {
-    const u = q[0] / mu, v = q[1] / mv, x = p[0] / 1000, y = p[1] / 1000;
+    const u = q[0] / mu,
+      v = q[1] / mv,
+      x = p[0] / 1000,
+      y = p[1] / 1000;
     acumula([u, v, 1, 0, 0, 0, -u * x, -v * x], x);
     acumula([0, 0, 0, u, v, 1, -u * y, -v * y], y);
   }
   const h = resol(a);
   if (!h) return null;
   return (qu, qv) => {
-    const u = qu / mu, v = qv / mv;
+    const u = qu / mu,
+      v = qv / mv;
     const w = h[6]! * u + h[7]! * v + 1;
-    return [((h[0]! * u + h[1]! * v + h[2]!) / w) * 1000, ((h[3]! * u + h[4]! * v + h[5]!) / w) * 1000];
+    return [
+      ((h[0]! * u + h[1]! * v + h[2]!) / w) * 1000,
+      ((h[3]! * u + h[4]! * v + h[5]!) / w) * 1000,
+    ];
   };
 }
 
 export function projecta({ puntes, columnes, files }: Graella): Projeccio {
   const [c, f] = [Math.max(columnes - 1, 1), Math.max(files - 1, 1)];
-  const q: Punt[] = [[0, 0], [c, 0], [c, f], [0, f]];
+  const q: Punt[] = [
+    [0, 0],
+    [c, 0],
+    [c, f],
+    [0, f],
+  ];
   return homografia(q.map((qi, i) => ({ q: qi, p: puntes[i]! }))) ?? (() => puntes[0]);
 }
 
@@ -82,7 +94,9 @@ export function projecta({ puntes, columnes, files }: Graella): Projeccio {
 function taques({ width: w, height: h, data }: Imatge, llum: [number, number, number]): Punt[] {
   const viu = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {
-    const r = data[i * 4]! / llum[0], g = data[i * 4 + 1]! / llum[1], b = data[i * 4 + 2]! / llum[2];
+    const r = data[i * 4]! / llum[0],
+      g = data[i * 4 + 1]! / llum[1],
+      b = data[i * 4 + 2]! / llum[2];
     const max = Math.max(r, g, b);
     if (max > 40 && (max - Math.min(r, g, b)) / max > 0.42) viu[i] = 1;
   }
@@ -90,22 +104,46 @@ function taques({ width: w, height: h, data }: Imatge, llum: [number, number, nu
   const pila: number[] = [];
   for (let inici = 0; inici < w * h; inici++) {
     if (viu[inici] !== 1) continue;
-    let area = 0, sx = 0, sy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+    let area = 0,
+      x0 = w,
+      x1 = 0,
+      y0 = h,
+      y1 = 0;
     pila.push(inici);
     viu[inici] = 2;
     while (pila.length) {
       const i = pila.pop()!;
-      const x = i % w, y = (i / w) | 0;
-      area++; sx += x; sy += y;
-      if (x < x0) x0 = x; if (x > x1) x1 = x;
-      if (y < y0) y0 = y; if (y > y1) y1 = y;
-      if (x > 0 && viu[i - 1] === 1) { viu[i - 1] = 2; pila.push(i - 1); }
-      if (x < w - 1 && viu[i + 1] === 1) { viu[i + 1] = 2; pila.push(i + 1); }
-      if (y > 0 && viu[i - w] === 1) { viu[i - w] = 2; pila.push(i - w); }
-      if (y < h - 1 && viu[i + w] === 1) { viu[i + w] = 2; pila.push(i + w); }
+      const x = i % w,
+        y = (i / w) | 0;
+      area++;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (x > 0 && viu[i - 1] === 1) {
+        viu[i - 1] = 2;
+        pila.push(i - 1);
+      }
+      if (x < w - 1 && viu[i + 1] === 1) {
+        viu[i + 1] = 2;
+        pila.push(i + 1);
+      }
+      if (y > 0 && viu[i - w] === 1) {
+        viu[i - w] = 2;
+        pila.push(i - w);
+      }
+      if (y < h - 1 && viu[i + w] === 1) {
+        viu[i + w] = 2;
+        pila.push(i + w);
+      }
     }
     const [dx, dy] = [x1 - x0 + 1, y1 - y0 + 1];
-    if (area >= 20 && area < (w * h) / 400 && Math.max(dx, dy) / Math.min(dx, dy) < 1.7 && area / (dx * dy) > 0.45)
+    if (
+      area >= 20 &&
+      area < (w * h) / 400 &&
+      Math.max(dx, dy) / Math.min(dx, dy) < 1.7 &&
+      area / (dx * dy) > 0.45
+    )
       trobades.push({ c: [(x0 + x1) / 2, (y0 + y1) / 2], area });
   }
   // La mida que més es repeteix és la dels brillis.
@@ -125,7 +163,8 @@ function pas(punts: Punt[], vertical: boolean): Punt | null {
     for (const b of punts) {
       const d = resta(b, a);
       const [llargada, desvio] = vertical ? [d[1], Math.abs(d[0])] : [d[0], Math.abs(d[1])];
-      if (llargada > 3 && desvio < llargada * 0.4 && (!millor || llarg(d) < llarg(millor))) millor = d;
+      if (llargada > 3 && desvio < llargada * 0.4 && (!millor || llarg(d) < llarg(millor)))
+        millor = d;
     }
     if (millor) veins.push(millor);
   }
@@ -162,7 +201,8 @@ export function trobaGraella(img: Imatge): Graella | null {
 
 function ordena(punts: Punt[]): Graella | null {
   if (punts.length < 12) return null;
-  const h = pas(punts, false), v = pas(punts, true);
+  const h = pas(punts, false),
+    v = pas(punts, true);
   if (!h || !v) return null;
 
   // Es numera cada brilli a partir d’un veí ja numerat, així la perspectiva no hi fa res.
@@ -180,7 +220,8 @@ function ordena(punts: Punt[]): Graella | null {
       punts.forEach((p, b) => {
         if (vistos.has(b)) return;
         const d = resta(p, punts[a]!);
-        const i = (d[0] * v[1] - d[1] * v[0]) / det, j = (h[0] * d[1] - h[1] * d[0]) / det;
+        const i = (d[0] * v[1] - d[1] * v[0]) / det,
+          j = (h[0] * d[1] - h[1] * d[0]) / det;
         const [ri, rj] = [Math.round(i), Math.round(j)];
         const n = Math.abs(ri) + Math.abs(rj);
         if (n < 1 || n > 3 || Math.hypot(i - ri, j - rj) > 0.24) return;
@@ -204,7 +245,8 @@ function ordena(punts: Punt[]): Graella | null {
   }
   if (!proj) return null;
 
-  const us = parells.map(({ q }) => q[0]), vs = parells.map(({ q }) => q[1]);
+  const us = parells.map(({ q }) => q[0]),
+    vs = parells.map(({ q }) => q[1]);
   const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
   return {
     puntes: [proj(u0, v0), proj(u1, v0), proj(u1, v1), proj(u0, v1)],
@@ -224,7 +266,11 @@ export function mouVora(g: Graella, vora: Vora, quant: 1 | -1): Graella {
   if (vora === "esquerra") u0 -= quant;
   if (vora === "dreta") u1 += quant;
   if (u1 <= u0 || v1 <= v0) return g;
-  return { puntes: [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)], columnes: u1 - u0 + 1, files: v1 - v0 + 1 };
+  return {
+    puntes: [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)],
+    columnes: u1 - u0 + 1,
+    files: v1 - v0 + 1,
+  };
 }
 
 /* ---------- Color ---------- */
@@ -256,7 +302,8 @@ export function mostres(img: Imatge, g: Graella): Mostra[] {
     const r = Math.max(1, radi);
     for (let y = Math.ceil(centre[1] - r); y <= centre[1] + r; y++)
       for (let x = Math.ceil(centre[0] - r); x <= centre[0] + r; x++)
-        if (x >= 0 && y >= 0 && x < w && y < h && Math.hypot(x - centre[0], y - centre[1]) <= r) px.push([x, y]);
+        if (x >= 0 && y >= 0 && x < w && y < h && Math.hypot(x - centre[0], y - centre[1]) <= r)
+          px.push([x, y]);
     // Mitjana amb els veïns: si no, el gra de la foto sembla la brillantor d’un brilli de plata.
     return px.map(([x, y]) => {
       const t = [0, 0, 0] as [number, number, number];
@@ -264,7 +311,9 @@ export function mostres(img: Imatge, g: Graella): Mostra[] {
       for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++)
         for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
           const k = (yy * w + xx) * 4;
-          t[0] += data[k]!; t[1] += data[k + 1]!; t[2] += data[k + 2]!;
+          t[0] += data[k]!;
+          t[1] += data[k + 1]!;
+          t[2] += data[k + 2]!;
           n++;
         }
       return [t[0] / n, t[1] / n, t[2] / n] as const;
@@ -284,12 +333,25 @@ export function mostres(img: Imatge, g: Graella): Mostra[] {
   for (let j = 0; j < g.files; j++)
     for (let i = 0; i < g.columnes; i++) {
       const c = proj(i, j);
-      const mida = Math.min(llarg(resta(proj(i + 0.5, j), proj(i - 0.5, j))), llarg(resta(proj(i, j + 0.5), proj(i, j - 0.5))));
-      const voltants = [paper(i - 0.5, j - 0.5), paper(i + 0.5, j - 0.5), paper(i - 0.5, j + 0.5), paper(i + 0.5, j + 0.5)];
-      const blanc = [0, 1, 2].map((k) => Math.max(20, voltants.map((p) => p[k]!).toSorted((a, b) => a - b)[1]!));
+      const mida = Math.min(
+        llarg(resta(proj(i + 0.5, j), proj(i - 0.5, j))),
+        llarg(resta(proj(i, j + 0.5), proj(i, j - 0.5))),
+      );
+      const voltants = [
+        paper(i - 0.5, j - 0.5),
+        paper(i + 0.5, j - 0.5),
+        paper(i - 0.5, j + 0.5),
+        paper(i + 0.5, j + 0.5),
+      ];
+      const blanc = [0, 1, 2].map((k) =>
+        Math.max(20, voltants.map((p) => p[k]!).toSorted((a, b) => a - b)[1]!),
+      );
       const tots = entorn(c, mida * 0.3);
-      const llums = tots.map((p) => (p[0] + p[1] + p[2]) / (blanc[0]! + blanc[1]! + blanc[2]!)).toSorted((a, b) => a - b);
-      const relleu = (llums[(llums.length * 0.9) | 0] ?? 0) - (llums[(llums.length * 0.1) | 0] ?? 0);
+      const llums = tots
+        .map((p) => (p[0] + p[1] + p[2]) / (blanc[0]! + blanc[1]! + blanc[2]!))
+        .toSorted((a, b) => a - b);
+      const relleu =
+        (llums[(llums.length * 0.9) | 0] ?? 0) - (llums[(llums.length * 0.1) | 0] ?? 0);
       // Els reflexos es mengen el color: compta la meitat de píxels amb més croma.
       const labs = tots
         .filter((p) => Math.min(...p) < 235)

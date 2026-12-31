@@ -15,16 +15,34 @@ export const BUIT = ".";
 export const COLORS = Object.keys(BRILLIS) as Color[];
 
 export const LLETRA: Record<Color, string> = {
-  plata: "S", fucsia: "F", rosa: "r", vermell: "V", granat: "N", taronja: "O", daurat: "D", marro: "M",
-  llima: "l", verd: "G", maragda: "E", turquesa: "T", texa: "A", blau: "B", lila: "L",
+  plata: "S",
+  fucsia: "F",
+  rosa: "r",
+  vermell: "V",
+  granat: "N",
+  taronja: "O",
+  daurat: "D",
+  marro: "M",
+  llima: "l",
+  verd: "G",
+  maragda: "E",
+  turquesa: "T",
+  texa: "A",
+  blau: "B",
+  lila: "L",
 };
-const COLOR = Object.fromEntries(COLORS.map((c) => [LLETRA[c], c])) as Record<string, Color | undefined>;
+const COLOR = Object.fromEntries(COLORS.map((c) => [LLETRA[c], c])) as Record<
+  string,
+  Color | undefined
+>;
 
 /** undefined si en aquell lloc no hi ha brilli */
 export const colorDe = (lletra: string | undefined) => COLOR[lletra ?? BUIT];
 
 export const talla = (text: string, columnes: number) =>
-  Array.from({ length: Math.ceil(text.length / columnes) }, (_, i) => text.slice(i * columnes, (i + 1) * columnes));
+  Array.from({ length: Math.ceil(text.length / columnes) }, (_, i) =>
+    text.slice(i * columnes, (i + 1) * columnes),
+  );
 
 const DE_LA_FOTO = `
 DSlTSrlTTTLGLSrr
@@ -65,7 +83,12 @@ SFVLTFLVSlTBGrlS
 `.replaceAll("\n", "");
 
 /** La primera làmina, transcrita brilli per brilli de la foto. */
-export const LAMINA_INICIAL: Lamina = { id: "foto", columnes: 16, inicial: DE_LA_FOTO, ara: DE_LA_FOTO };
+export const LAMINA_INICIAL: Lamina = {
+  id: "foto",
+  columnes: 16,
+  inicial: DE_LA_FOTO,
+  ara: DE_LA_FOTO,
+};
 
 export const comptaText = (text: string): Estoc => {
   const estoc = Object.fromEntries(COLORS.map((c) => [c, 0])) as Estoc;
@@ -89,10 +112,15 @@ export interface Canvis {
 export const senseCanvis = (c: Canvis) =>
   !Object.keys(c.brillis ?? {}).length && !c.noves?.length && !c.tretes?.length;
 
-export function aplica(lamines: Lamina[], { brillis = {}, noves = [], tretes = [] }: Canvis): Lamina[] {
+export function aplica(
+  lamines: Lamina[],
+  { brillis = {}, noves = [], tretes = [] }: Canvis,
+): Lamina[] {
   const perId = new Map<string, string[]>();
   const retoca = (l: Lamina): Lamina => ({ ...l, ara: perId.get(l.id)?.join("") ?? l.ara });
-  const totes = [...lamines.filter((l) => !noves.some((n) => n.id === l.id)), ...noves].filter((l) => !tretes.includes(l.id));
+  const totes = [...lamines.filter((l) => !noves.some((n) => n.id === l.id)), ...noves].filter(
+    (l) => !tretes.includes(l.id),
+  );
   for (const [on, lletra] of Object.entries(brillis)) {
     const tall = on.lastIndexOf(":");
     const id = on.slice(0, tall);
@@ -110,7 +138,12 @@ export function suma(a: Canvis, b: Canvis): Canvis {
   const tretes = b.tretes ?? [];
   return {
     brillis: { ...a.brillis, ...b.brillis },
-    noves: [...(a.noves ?? []).filter((l) => !noves.some((n) => n.id === l.id) && !tretes.includes(l.id)), ...noves],
-    tretes: [...new Set([...(a.tretes ?? []).filter((id) => !noves.some((n) => n.id === id)), ...tretes])],
+    noves: [
+      ...(a.noves ?? []).filter((l) => !noves.some((n) => n.id === l.id) && !tretes.includes(l.id)),
+      ...noves,
+    ],
+    tretes: [
+      ...new Set([...(a.tretes ?? []).filter((id) => !noves.some((n) => n.id === id)), ...tretes]),
+    ],
   };
 }

@@ -8,7 +8,10 @@ export interface Faceta {
 const COSTATS = 8;
 const LLUM = -Math.PI * 0.7;
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const polar = (r: number, a: number): [number, number] => [r1(r * Math.cos(a)), r1(r * Math.sin(a))];
+const polar = (r: number, a: number): [number, number] => [
+  r1(r * Math.cos(a)),
+  r1(r * Math.sin(a)),
+];
 
 function talla(): Faceta[] {
   const pas = (2 * Math.PI) / COSTATS;
@@ -30,7 +33,11 @@ function talla(): Faceta[] {
 }
 
 export const FACETES = talla();
-export const TAULA = Array.from({ length: COSTATS }, (_, i) => polar(24, (i * 2 * Math.PI) / COSTATS));
+export const TAULA = Array.from({ length: COSTATS }, (_, i) =>
+  polar(24, (i * 2 * Math.PI) / COSTATS),
+);
 
 export const ompleFaceta = (llum: number) =>
-  llum >= 0 ? `rgba(255,255,255,${r1(Math.min(llum, 1) * 0.8 * 10) / 10})` : `rgba(0,0,0,${r1(Math.min(-llum, 1) * 0.55 * 10) / 10})`;
+  llum >= 0
+    ? `rgba(255,255,255,${r1(Math.min(llum, 1) * 0.8 * 10) / 10})`
+    : `rgba(0,0,0,${r1(Math.min(-llum, 1) * 0.55 * 10) / 10})`;

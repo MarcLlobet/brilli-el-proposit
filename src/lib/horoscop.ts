@@ -14,7 +14,11 @@ export const elementDe = (color: Color) =>
   (Object.keys(COLORS_DE) as Element[]).find((e) => COLORS_DE[e].includes(color))!;
 
 export const AMB_ARTICLE: Record<Element, string> = {
-  fusta: "la fusta", foc: "el foc", terra: "la terra", metall: "el metall", aigua: "l’aigua",
+  fusta: "la fusta",
+  foc: "el foc",
+  terra: "la terra",
+  metall: "el metall",
+  aigua: "l’aigua",
 };
 
 export const deElement = (e: Element) => (e === "aigua" ? "d’aigua" : `de ${e}`);
@@ -23,12 +27,16 @@ export const deElement = (e: Element) => (e === "aigua" ? "d’aigua" : `de ${e}
 export const AMB_LA_CABRA: Record<Animal, string> = {
   rata: "La Rata i la Cabra es fan la guitza per tradició. Aquest any, si una cosa sembla massa fàcil, llegeix la lletra petita.",
   bou: "El Bou és just a l’altra banda de la roda, i això vol dir any de sotragades. Bona notícia: res del que volies canviar no es quedarà quiet.",
-  tigre: "El Tigre i la Cabra no es busquen ni es molesten. Ningú no t’obrirà les portes, però tampoc no te les tancarà: empeny.",
-  conill: "El Conill fa colla amb la Cabra. Any de vent a favor: demana les coses, que te les diran que sí.",
+  tigre:
+    "El Tigre i la Cabra no es busquen ni es molesten. Ningú no t’obrirà les portes, però tampoc no te les tancarà: empeny.",
+  conill:
+    "El Conill fa colla amb la Cabra. Any de vent a favor: demana les coses, que te les diran que sí.",
   drac: "Tant el Drac com la Cabra són de terra, i tossuts. Avançaràs quan deixis de voler tenir raó.",
   serp: "La Serp dona foc a la terra de la Cabra. Faràs molta llum per als altres; guarda-te’n una mica per a tu.",
-  cavall: "El Cavall és l’amic secret de la Cabra. Algú t’ajudarà sense dir-t’ho: estigues al cas de qui et treu les pedres del camí.",
-  cabra: "Torna el teu animal, i això només passa cada dotze anys. A la Xina es considera un any delicat, i la protecció de tota la vida és portar una cosa vermella.",
+  cavall:
+    "El Cavall és l’amic secret de la Cabra. Algú t’ajudarà sense dir-t’ho: estigues al cas de qui et treu les pedres del camí.",
+  cabra:
+    "Torna el teu animal, i això només passa cada dotze anys. A la Xina es considera un any delicat, i la protecció de tota la vida és portar una cosa vermella.",
   mona: "La Mona s’avorreix a l’any tranquil de la Cabra. Aprofita-ho: acaba una de les set coses que tens començades.",
   gall: "El Gall treu profit de la terra de la Cabra. Any de recollir, sempre que surtis del llit abans que els altres.",
   gos: "El Gos i la Cabra es discuteixen per veure qui cuida qui. Aquest any, deixa’t cuidar.",

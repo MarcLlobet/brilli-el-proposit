@@ -3,8 +3,14 @@
   --lectura: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
   --marge: clamp(20px, 5vw, 72px);
 }
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
 html {
   -webkit-text-size-adjust: 100%;
   background: #d3126c;
@@ -18,13 +24,25 @@ main {
   background: var(--camp);
   color: var(--text);
 }
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--titular);
   font-weight: 400;
 }
-a { color: inherit; text-underline-offset: 0.2em; }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
@@ -47,7 +65,9 @@ button { cursor: pointer; }
   text-decoration: none;
   text-align: center;
 }
-.boto:active { translate: 0 2px; }
+.boto:active {
+  translate: 0 2px;
+}
 .enllac {
   background: none;
   border: 0;

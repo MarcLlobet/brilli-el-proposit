@@ -26,7 +26,8 @@ function desDeQuantitats(quantitats: Desat): Lamina {
 function neteja(files: unknown, columnes: number, mida: number) {
   const f = Array.isArray(files) ? (files as unknown[]) : [];
   return Array.from({ length: mida }, (_, i) => {
-    const lletra = String(f[Math.floor(i / columnes)] ?? "")[i % columnes];
+    const fila = f[Math.floor(i / columnes)];
+    const lletra = typeof fila === "string" ? fila[i % columnes] : undefined;
     return lletra && colorDe(lletra) ? lletra : BUIT;
   }).join("");
 }
@@ -36,9 +37,10 @@ export function interpreta(text: string): Lamina[] {
   if (Array.isArray(dades.lamines))
     return (dades.lamines as Partial<Record<keyof Lamina, unknown>>[]).map((l, k) => {
       const columnes = Math.min(Math.max(Math.trunc(Number(l.columnes)) || 16, 1), 100);
-      const mida = columnes * Math.max(...[l.ara, l.inicial].map((f) => (Array.isArray(f) ? f.length : 0)));
+      const mida =
+        columnes * Math.max(...[l.ara, l.inicial].map((f) => (Array.isArray(f) ? f.length : 0)));
       return {
-        id: String(l.id ?? k),
+        id: typeof l.id === "string" ? l.id : `làmina ${k + 1}`,
         columnes,
         ara: neteja(l.ara, columnes, mida),
         inicial: neteja(l.inicial ?? l.ara, columnes, mida),
@@ -58,7 +60,11 @@ export const escriu = (lamines: Lamina[]) =>
   `${JSON.stringify(
     {
       ...compta(lamines),
-      lamines: lamines.map((l) => ({ ...l, ara: talla(l.ara, l.columnes), inicial: talla(l.inicial, l.columnes) })),
+      lamines: lamines.map((l) => ({
+        ...l,
+        ara: talla(l.ara, l.columnes),
+        inicial: talla(l.inicial, l.columnes),
+      })),
     },
     null,
     2,
@@ -71,10 +77,18 @@ interface Gist {
 
 const memoria = {
   get id() {
-    try { return localStorage.getItem(CLAU_ID); } catch { return null; }
+    try {
+      return localStorage.getItem(CLAU_ID);
+    } catch {
+      return null;
+    }
   },
   set id(id: string | null) {
-    try { if (id) localStorage.setItem(CLAU_ID, id); } catch { /* sense emmagatzematge */ }
+    try {
+      if (id) localStorage.setItem(CLAU_ID, id);
+    } catch {
+      /* sense emmagatzematge */
+    }
   },
 };
 
@@ -120,7 +134,9 @@ async function consultaGist(): Promise<Lamina[] | null> {
     // GitHub limita les consultes anònimes per xarxa: l’adreça directa no té límit, però pot anar uns minuts endarrerida.
     if (!memoria.id) return null;
     try {
-      return interpreta(await text(`https://gist.githubusercontent.com/${USUARI}/${memoria.id}/raw/${FITXER}`));
+      return interpreta(
+        await text(`https://gist.githubusercontent.com/${USUARI}/${memoria.id}/raw/${FITXER}`),
+      );
     } catch {
       return null;
     }
@@ -145,7 +161,11 @@ export async function obreLamines(clau: string): Promise<{ id: string; lamines: 
     await text(`${API}/gists`, {
       ...init,
       method: "POST",
-      body: JSON.stringify({ description: "Brillis que queden per a Cap d’Any", public: true, files: cos([LAMINA_INICIAL]) }),
+      body: JSON.stringify({
+        description: "Brillis que queden per a Cap d’Any",
+        public: true,
+        files: cos([LAMINA_INICIAL]),
+      }),
     }),
   ) as Gist;
   memoria.id = creat.id;
@@ -153,4 +173,8 @@ export async function obreLamines(clau: string): Promise<{ id: string; lamines: 
 }
 
 export const desaLamines = (clau: string, id: string, lamines: Lamina[]) =>
-  text(`${API}/gists/${id}`, { ...ambClau(clau), method: "PATCH", body: JSON.stringify({ files: cos(lamines) }) });
+  text(`${API}/gists/${id}`, {
+    ...ambClau(clau),
+    method: "PATCH",
+    body: JSON.stringify({ files: cos(lamines) }),
+  });

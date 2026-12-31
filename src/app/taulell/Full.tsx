@@ -6,7 +6,15 @@ import { colorDe, talla } from "@/lib/lamina";
 import s from "./taulell.module.css";
 
 /** La làmina de debò. De costat, el dit pinta; amunt i avall, la pàgina es desplaça. */
-export function Full({ text, columnes, pinta }: { text: string; columnes: number; pinta: (caselles: number[]) => void }) {
+export function Full({
+  text,
+  columnes,
+  pinta,
+}: {
+  text: string;
+  columnes: number;
+  pinta: (caselles: number[]) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const alt = Math.ceil(text.length / columnes);
   const tras = useRef<{ des: number; mogut: boolean } | null>(null);
@@ -14,16 +22,27 @@ export function Full({ text, columnes, pinta }: { text: string; columnes: number
   function casella(e: PointerEvent) {
     const r = ref.current!.getBoundingClientRect();
     const col = Math.floor(((e.clientX - r.left) / r.width) * columnes);
-    const fila = Math.floor(((e.clientY - r.top) / r.height) * (alt));
-    return Math.min(Math.max(fila, 0), alt - 1) * columnes + Math.min(Math.max(col, 0), columnes - 1);
+    const fila = Math.floor(((e.clientY - r.top) / r.height) * alt);
+    return (
+      Math.min(Math.max(fila, 0), alt - 1) * columnes + Math.min(Math.max(col, 0), columnes - 1)
+    );
   }
 
   /** El dit va més de pressa que els esdeveniments: s’omplen les caselles del mig. */
   function cami(a: number, b: number) {
-    const [fa, ca, fb, cb] = [Math.floor(a / columnes), a % columnes, Math.floor(b / columnes), b % columnes];
+    const [fa, ca, fb, cb] = [
+      Math.floor(a / columnes),
+      a % columnes,
+      Math.floor(b / columnes),
+      b % columnes,
+    ];
     const passos = Math.max(Math.abs(fb - fa), Math.abs(cb - ca), 1);
-    return Array.from({ length: passos + 1 }, (_, k) =>
-      Math.round(fa + ((fb - fa) * k) / passos) * columnes + Math.round(ca + ((cb - ca) * k) / passos));
+    return Array.from(
+      { length: passos + 1 },
+      (_, k) =>
+        Math.round(fa + ((fb - fa) * k) / passos) * columnes +
+        Math.round(ca + ((cb - ca) * k) / passos),
+    );
   }
 
   return (
@@ -47,9 +66,13 @@ export function Full({ text, columnes, pinta }: { text: string; columnes: number
         if (tras.current && !tras.current.mogut) pinta([tras.current.des]);
         tras.current = null;
       }}
-      onPointerCancel={() => { tras.current = null; }}
+      onPointerCancel={() => {
+        tras.current = null;
+      }}
     >
-      {talla(text, columnes).map((fila, i) => <Fila key={i} fila={fila} columnes={columnes} />)}
+      {talla(text, columnes).map((fila, i) => (
+        <Fila key={i} fila={fila} columnes={columnes} />
+      ))}
     </div>
   );
 }

@@ -21,9 +21,22 @@ export function DefinicioGemma() {
   );
 }
 
-export function Gemma({ color, className, style }: { color: Color; className?: string; style?: CSSProperties }) {
+export function Gemma({
+  color,
+  className,
+  style,
+}: {
+  color: Color;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
-    <svg className={className} viewBox="-50 -50 100 100" aria-hidden="true" style={{ color: BRILLIS[color].gemma, ...style }}>
+    <svg
+      className={className}
+      viewBox="-50 -50 100 100"
+      aria-hidden="true"
+      style={{ color: BRILLIS[color].gemma, ...style }}
+    >
       <use href="#gemma" x="-50" y="-50" width="100" height="100" />
     </svg>
   );

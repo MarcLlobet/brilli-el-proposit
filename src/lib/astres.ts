@@ -1,15 +1,47 @@
 /** Calendari xinès: animal i element de l’any, i pilars del mes i del dia. */
 export type Element = "fusta" | "foc" | "terra" | "metall" | "aigua";
 export type Animal =
-  | "rata" | "bou" | "tigre" | "conill" | "drac" | "serp"
-  | "cavall" | "cabra" | "mona" | "gall" | "gos" | "porc";
+  | "rata"
+  | "bou"
+  | "tigre"
+  | "conill"
+  | "drac"
+  | "serp"
+  | "cavall"
+  | "cabra"
+  | "mona"
+  | "gall"
+  | "gos"
+  | "porc";
 
 export const ELEMENTS: Element[] = ["fusta", "foc", "terra", "metall", "aigua"];
 export const ANIMALS: Animal[] = [
-  "rata", "bou", "tigre", "conill", "drac", "serp", "cavall", "cabra", "mona", "gall", "gos", "porc",
+  "rata",
+  "bou",
+  "tigre",
+  "conill",
+  "drac",
+  "serp",
+  "cavall",
+  "cabra",
+  "mona",
+  "gall",
+  "gos",
+  "porc",
 ];
 const ELEMENT_DE_BRANCA: Element[] = [
-  "aigua", "terra", "fusta", "fusta", "terra", "foc", "foc", "terra", "metall", "metall", "terra", "aigua",
+  "aigua",
+  "terra",
+  "fusta",
+  "fusta",
+  "terra",
+  "foc",
+  "foc",
+  "terra",
+  "metall",
+  "metall",
+  "terra",
+  "aigua",
 ];
 
 /**

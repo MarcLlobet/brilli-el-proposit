@@ -14,8 +14,12 @@ export default function Lamina() {
 
   return (
     <main className={s.lamina} style={cartell("plata")}>
-      <h1><Brillat text="Els brillis de la nit" colors={["fucsia", "turquesa", "lila", "verd"]} /></h1>
-      {convidats?.length === 0 && <p className={s.buit}>Encara no se n’ha posat ningú cap. Comença tu.</p>}
+      <h1>
+        <Brillat text="Els brillis de la nit" colors={["fucsia", "turquesa", "lila", "verd"]} />
+      </h1>
+      {convidats?.length === 0 && (
+        <p className={s.buit}>Encara no se n’ha posat ningú cap. Comença tu.</p>
+      )}
       <ul>
         {convidats?.map((c) => {
           const v = consulta(c);
@@ -28,12 +32,20 @@ export default function Lamina() {
                   {BRILLIS[v.color].nom}, {v.frase}
                 </span>
               </Link>
-              <button className="enllac" onClick={() => treu(c.id)} aria-label={`Treu ${c.nom} de la llista`}>Treu</button>
+              <button
+                className="enllac"
+                onClick={() => treu(c.id)}
+                aria-label={`Treu ${c.nom} de la llista`}
+              >
+                Treu
+              </button>
             </li>
           );
         })}
       </ul>
-      <Link className="boto" href="/">Posa un altre brilli</Link>
+      <Link className="boto" href="/">
+        Posa un altre brilli
+      </Link>
       <p className={s.nota}>Aquesta llista només es desa en aquest dispositiu.</p>
     </main>
   );

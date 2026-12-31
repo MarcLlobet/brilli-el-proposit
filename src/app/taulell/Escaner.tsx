@@ -4,12 +4,26 @@ import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from
 import { Brillat } from "@/components/Brillat";
 import { Gemma } from "@/components/Gemma";
 import { BRILLIS } from "@/lib/brillis";
-import { llegeix, mouVora, projecta, trobaGraella, type Graella, type Imatge, type Punt, type Vora } from "@/lib/detecta";
+import {
+  llegeix,
+  mouVora,
+  projecta,
+  trobaGraella,
+  type Graella,
+  type Imatge,
+  type Punt,
+  type Vora,
+} from "@/lib/detecta";
 import { colorDe, COLORS, comptaText, total } from "@/lib/lamina";
 import s from "./taulell.module.css";
 
 const COSTAT_MAXIM = 1600;
-const VORES: [Vora, string][] = [["dalt", "Dalt"], ["baix", "Baix"], ["esquerra", "Esquerra"], ["dreta", "Dreta"]];
+const VORES: [Vora, string][] = [
+  ["dalt", "Dalt"],
+  ["baix", "Baix"],
+  ["esquerra", "Esquerra"],
+  ["dreta", "Dreta"],
+];
 
 interface Foto {
   url: string;
@@ -32,12 +46,21 @@ async function obreFoto(fitxer: File): Promise<Foto> {
 }
 
 const perDefecte = ({ width: w, height: h }: Imatge): Graella => ({
-  puntes: [[w * 0.2, h * 0.2], [w * 0.8, h * 0.2], [w * 0.8, h * 0.8], [w * 0.2, h * 0.8]],
+  puntes: [
+    [w * 0.2, h * 0.2],
+    [w * 0.8, h * 0.2],
+    [w * 0.8, h * 0.8],
+    [w * 0.2, h * 0.8],
+  ],
   columnes: 16,
   files: 35,
 });
 
-export function Escaner({ nova, accepta, tanca }: {
+export function Escaner({
+  nova,
+  accepta,
+  tanca,
+}: {
   nova: boolean;
   accepta: (columnes: number, text: string) => void;
   tanca: () => void;
@@ -49,7 +72,12 @@ export function Escaner({ nova, accepta, tanca }: {
   const svg = useRef<SVGSVGElement>(null);
   const agafada = useRef<number | null>(null);
 
-  useEffect(() => () => { if (foto) URL.revokeObjectURL(foto.url); }, [foto]);
+  useEffect(
+    () => () => {
+      if (foto) URL.revokeObjectURL(foto.url);
+    },
+    [foto],
+  );
 
   function mira(imatge: Imatge, g: Graella) {
     setGraella(g);
@@ -80,7 +108,10 @@ export function Escaner({ nova, accepta, tanca }: {
     const r = svg.current!.getBoundingClientRect();
     const { width, height } = foto!.imatge;
     const dins = (n: number, max: number) => Math.min(Math.max(n, 0), max);
-    return [dins(((e.clientX - r.left) / r.width) * width, width), dins(((e.clientY - r.top) / r.height) * height, height)];
+    return [
+      dins(((e.clientX - r.left) / r.width) * width, width),
+      dins(((e.clientY - r.top) / r.height) * height, height),
+    ];
   }
 
   const triaFoto = (etiqueta: string) => (
@@ -93,11 +124,21 @@ export function Escaner({ nova, accepta, tanca }: {
   if (!foto || !graella)
     return (
       <div className={s.entrada}>
-        <h1><Brillat text={nova ? "Una làmina més" : "Una foto nova de la làmina"} colors={["fucsia", "turquesa", "verd"]} /></h1>
-        <p>Fes-la de front, amb la làmina ben plana i sencera, i sense reflexos. Si pots, treu-la del plàstic i no facis servir el flaix.</p>
+        <h1>
+          <Brillat
+            text={nova ? "Una làmina més" : "Una foto nova de la làmina"}
+            colors={["fucsia", "turquesa", "verd"]}
+          />
+        </h1>
+        <p>
+          Fes-la de front, amb la làmina ben plana i sencera, i sense reflexos. Si pots, treu-la del
+          plàstic i no facis servir el flaix.
+        </p>
         {triaFoto("Fes o tria una foto")}
         {avis && <p role="status">{avis}</p>}
-        <button className="enllac" onClick={tanca}>Torna al taulell</button>
+        <button className="enllac" onClick={tanca}>
+          Torna al taulell
+        </button>
       </div>
     );
 
@@ -111,8 +152,12 @@ export function Escaner({ nova, accepta, tanca }: {
 
   return (
     <>
-      <h1><Brillat text={`N’hi veig ${total(estoc)}`} colors={["fucsia"]} /></h1>
-      <p className={s.avis} role="status">{avis}</p>
+      <h1>
+        <Brillat text={`N’hi veig ${total(estoc)}`} colors={["fucsia"]} />
+      </h1>
+      <p className={s.avis} role="status">
+        {avis}
+      </p>
 
       <div className={s.foto}>
         <img src={foto.url} alt="La foto de la làmina" />
@@ -138,10 +183,22 @@ export function Escaner({ nova, accepta, tanca }: {
             return color ? (
               <g key={i}>
                 <circle cx={x} cy={y} r={radi} fill="none" stroke="#fff" strokeWidth={pas * 0.2} />
-                <circle cx={x} cy={y} r={radi} fill="none" stroke={BRILLIS[color].gemma} strokeWidth={pas * 0.13} />
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={radi}
+                  fill="none"
+                  stroke={BRILLIS[color].gemma}
+                  strokeWidth={pas * 0.13}
+                />
               </g>
             ) : (
-              <path key={i} d={`M${x - radi * 0.5} ${y - radi * 0.5}l${radi} ${radi}m0 ${-radi}l${-radi} ${radi}`} stroke="#1b2430" strokeWidth={radi * 0.2} />
+              <path
+                key={i}
+                d={`M${x - radi * 0.5} ${y - radi * 0.5}l${radi} ${radi}m0 ${-radi}l${-radi} ${radi}`}
+                stroke="#1b2430"
+                strokeWidth={radi * 0.2}
+              />
             );
           })}
           {graella.puntes.map(([x, y], k) => (
@@ -154,40 +211,80 @@ export function Escaner({ nova, accepta, tanca }: {
               }}
             >
               <circle cx={x} cy={y} r={width * 0.06} fill="transparent" />
-              <circle cx={x} cy={y} r={width * 0.028} fill="none" stroke="#fff" strokeWidth={width * 0.012} />
-              <circle cx={x} cy={y} r={width * 0.028} fill="none" stroke="#1b2430" strokeWidth={width * 0.006} />
+              <circle
+                cx={x}
+                cy={y}
+                r={width * 0.028}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={width * 0.012}
+              />
+              <circle
+                cx={x}
+                cy={y}
+                r={width * 0.028}
+                fill="none"
+                stroke="#1b2430"
+                strokeWidth={width * 0.006}
+              />
             </g>
           ))}
         </svg>
       </div>
 
       <div className={s.vores}>
-        <p>{graella.columnes} columnes i {graella.files} files</p>
+        <p>
+          {graella.columnes} columnes i {graella.files} files
+        </p>
         {VORES.map(([vora, nom]) => (
           <div key={vora}>
-            <button onClick={() => mou(vora, -1)} aria-label={`Treu una línia per ${nom.toLowerCase()}`}>−</button>
+            <button
+              onClick={() => mou(vora, -1)}
+              aria-label={`Treu una línia per ${nom.toLowerCase()}`}
+            >
+              −
+            </button>
             <span>{nom}</span>
-            <button onClick={() => mou(vora, 1)} aria-label={`Afegeix una línia per ${nom.toLowerCase()}`}>+</button>
+            <button
+              onClick={() => mou(vora, 1)}
+              aria-label={`Afegeix una línia per ${nom.toLowerCase()}`}
+            >
+              +
+            </button>
           </div>
         ))}
       </div>
 
       <ul className={s.recompte}>
         {COLORS.filter((c) => estoc[c]).map((c) => (
-          <li key={c}><Gemma color={c} />{estoc[c]} <span className="nomes-lector">{BRILLIS[c].nom}</span></li>
+          <li key={c}>
+            <Gemma color={c} />
+            {estoc[c]} <span className="nomes-lector">{BRILLIS[c].nom}</span>
+          </li>
         ))}
       </ul>
       <p>Els colors que no quadrin els podràs canviar al taulell.</p>
 
       <div className={s.accepta}>
-        <button className="boto" onClick={() => accepta(graella.columnes, text)} disabled={!total(estoc)}>
+        <button
+          className="boto"
+          onClick={() => accepta(graella.columnes, text)}
+          disabled={!total(estoc)}
+        >
           {nova ? "Afegeix-la al taulell" : "Posa-la al taulell"}
         </button>
         <label className="enllac">
           Prova amb una altra foto
-          <input className="nomes-lector" type="file" accept="image/*" onChange={(e) => void tria(e)} />
+          <input
+            className="nomes-lector"
+            type="file"
+            accept="image/*"
+            onChange={(e) => void tria(e)}
+          />
         </label>
-        <button className="enllac" onClick={tanca}>Torna al taulell</button>
+        <button className="enllac" onClick={tanca}>
+          Torna al taulell
+        </button>
       </div>
     </>
   );

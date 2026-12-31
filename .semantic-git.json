@@ -1,0 +1,12 @@
+{
+  "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
+  "types": {
+    "feat": { "description": "Coses noves", "release": "minor" },
+    "fix": { "description": "Errors corregits", "release": "patch" },
+    "docs": { "description": "Documentació", "release": "none" },
+    "test": { "description": "Tests", "release": "none" },
+    "ci": { "description": "Comprovacions i publicació", "release": "none" },
+    "chore": { "description": "Manteniment", "release": "none" }
+  },
+  "skip": ["dependabot"]
+}

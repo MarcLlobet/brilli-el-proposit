@@ -39,7 +39,11 @@ export interface Veredicte {
 const senseAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function polirProposit(text: string) {
-  const net = text.trim().replace(/\s+/g, " ").replace(/[.!…]+$/, "").replace(/^(jo )?(vull|quiero) /i, "");
+  const net = text
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[.!…]+$/, "")
+    .replace(/^(jo )?(vull|quiero) /i, "");
   return net.charAt(0).toLowerCase() + net.slice(1);
 }
 
@@ -59,7 +63,8 @@ export function dataValida(dia: number, mes: number, any: number) {
   return any >= 1900 && any < ANY && d.getUTCDate() === dia && d.getUTCMonth() === mes - 1;
 }
 
-const tocaCapDAny = ({ dia, mes }: Naixement) => (mes === 12 && dia >= 30) || (mes === 1 && dia <= 2);
+const tocaCapDAny = ({ dia, mes }: Naixement) =>
+  (mes === 12 && dia >= 30) || (mes === 1 && dia <= 2);
 
 /** Tots els colors, del que més convé a la persona al que menys. */
 export function colorsPerOrdre(n: Naixement): Color[] {
@@ -67,7 +72,9 @@ export function colorsPerOrdre(n: Naixement): Color[] {
   const ordre = elementsPerFalta(c).flatMap((e) => {
     // Dins de l’element, cada color surt en proporció als que n’hi ha a la làmina.
     const colors = COLORS_DE[e].filter((color) => color !== "blau");
-    let bola = (n.dia * 37 + n.mes * 101 + n.any * 13) % colors.reduce((t, color) => t + ESTOC_INICIAL[color], 0);
+    let bola =
+      (n.dia * 37 + n.mes * 101 + n.any * 13) %
+      colors.reduce((t, color) => t + ESTOC_INICIAL[color], 0);
     const tocat = colors.find((color) => (bola -= ESTOC_INICIAL[color]) < 0)!;
     return [tocat, ...colors.filter((color) => color !== tocat)];
   });
@@ -104,7 +111,8 @@ function raonsDelColor(n: Naixement, c: Carta, color: Color, proposit: string): 
       : `Als signes del teu any, el teu mes i el teu dia hi ha tots cinc elements, però ${AMB_ARTICLE[ideal]} va molt just.`;
   const quin = BRILLIS[color].nom.replace(/^de /, "");
   const article = color === "plata" ? "La" : "El";
-  if (element === ideal) return [diagnosi, `${article} ${quin} és ${element}, el que et falta. ${ajuda}`];
+  if (element === ideal)
+    return [diagnosi, `${article} ${quin} és ${element}, el que et falta. ${ajuda}`];
   return [
     diagnosi,
     `Però de brillis ${deElement(ideal)} ja no en queden, i ${article.toLowerCase()} ${quin}, que és ${element}, també et fa servei. ${ajuda}`,
